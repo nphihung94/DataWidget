@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Widget Library — CSV Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-styles.css">
+<link rel="stylesheet" href="../src/styles/vibe-widget.css">
+</head>
+<body>
+
+<!-- ── Nav ──────────────────────────────────────────────────────── -->
+<nav class="doc-nav" aria-label="Documentation navigation">
+  <a class="doc-nav-logo" href="index.html">Vibe Widget</a>
+  <div class="doc-nav-links">
+    <a href="index.html#overview">Overview</a>
+    <a href="index.html#getting-started">Getting Started</a>
+    <a href="index.html#api-reference">API Reference</a>
+    <a href="index.html#examples">Examples</a>
+  </div>
+  <a class="doc-nav-cta active" href="playground.html">Playground →</a>
+</nav>
+
+<main>
+  <div style="margin-bottom:24px">
+    <h2 style="font-size:22px;font-weight:700;color:#111;margin:0 0 6px">CSV Playground</h2>
+    <p style="color:#555;margin:0">Upload a CSV file or use sample data to preview the widget with your own columns.</p>
+  </div>
+
+  <div class="playground-layout">
+
+    <!-- ── Controls Panel ──────────────────────────────────────── -->
+    <aside class="playground-controls">
+      <h3>Data Source</h3>
+
+      <!-- Upload zone -->
+      <div class="upload-zone" id="upload-zone" role="button" aria-label="Upload CSV file" tabindex="0">
+        <span class="upload-icon">📂</span>
+        <strong style="font-size:13px">Drop CSV here or click to browse</strong>
+        <p>.csv files only</p>
+        <input type="file" id="csv-file-input" accept=".csv">
+      </div>
+
+      <button class="btn-secondary" id="btn-sample-data" style="margin-bottom:16px">
+        Use Sample Data
+      </button>
+
+      <div id="data-status" class="data-info" style="display:none"></div>
+
+      <!-- Column mapping — shown after data loads -->
+      <div id="config-panel" style="display:none">
+        <hr style="border:none;border-top:1px solid #e5e7eb;margin:16px 0">
+        <h3 style="margin-top:0">Configuration</h3>
+
+        <div class="ctrl-group">
+          <label for="select-xaxis">X Axis (dimension)</label>
+          <select id="select-xaxis" aria-label="X Axis column"></select>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="select-yaxis">Y Axis (measure)</label>
+          <select id="select-yaxis" aria-label="Y Axis column"></select>
+        </div>
+
+        <div class="ctrl-group">
+          <label>View Type</label>
+          <div class="btn-group">
+            <button class="size-btn active" data-view="table">Table</button>
+            <button class="size-btn" data-view="pie">Pie</button>
+            <button class="size-btn" data-view="line">Line</button>
+            <button class="size-btn" data-view="bar">Bar</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Size</label>
+          <div class="btn-group">
+            <button class="size-btn" data-size="sm">SM</button>
+            <button class="size-btn active" data-size="md">MD</button>
+            <button class="size-btn" data-size="lg">LG</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="input-title">Title</label>
+          <input type="text" id="input-title" value="My Widget" placeholder="Widget title">
+        </div>
+
+        <button class="btn-primary" id="btn-render">Render Widget</button>
+        <button class="btn-secondary" id="btn-reset">Reset</button>
+      </div>
+    </aside>
+
+    <!-- ── Preview Panel ────────────────────────────────────────── -->
+    <section class="playground-preview" aria-label="Widget preview">
+      <div class="playground-empty" id="preview-empty">
+        <span>📊</span>
+        <p>Upload a CSV or use sample data,<br>then click <strong>Render Widget</strong>.</p>
+      </div>
+      <div id="playground-widget"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  Vibe Widget Library v1.0.0 · jQuery + Chart.js 4.x ·
+  <a href="index.html">← Back to Docs</a>
+</footer>
+
+<!-- ── CDN Dependencies ────────────────────────────────────────── -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
+
+<!-- ── Widget Source Files ────────────────────────────────────── -->
+<script src="../src/core/data-processor.js"></script>
+<script src="../src/core/filter-manager.js"></script>
+<script src="../src/core/widget-base.js"></script>
+<script src="../src/views/view-table.js"></script>
+<script src="../src/views/view-pie-chart.js"></script>
+<script src="../src/views/view-line-chart.js"></script>
+<script src="../src/views/view-bar-chart.js"></script>
+<script src="../src/ui/axis-selector.js"></script>
+<script src="../src/ui/filter-panel.js"></script>
+<script src="../src/ui/drill-breadcrumb.js"></script>
+<script src="../src/ui/transaction-modal.js"></script>
+<script src="../src/ui/insight-bar.js"></script>
+<script src="../src/vibe-widget.js"></script>
+<script src="demo-mock-data.js"></script>
+
+<script>
+// ── State ────────────────────────────────────────────────────────
+var currentData   = null;
+var widgetMounted = false;
+var selectedView  = 'table';
+var selectedSize  = 'md';
+
+// ── Populate axis dropdowns ──────────────────────────────────────
+function populateAxisDropdowns(data) {
+  if (!data || !data.length) return;
+  var columns = Object.keys(data[0]);
+
+  // Use VibeDataProcessor if available to classify columns
+  var dims = columns, metrics = columns;
+  if (window.VibeDataProcessor) {
+    try {
+      var types = VibeDataProcessor.detectPropertyTypes(data);
+      dims    = types.dimensions && types.dimensions.length ? types.dimensions : columns;
+      metrics = types.metrics    && types.metrics.length    ? types.metrics    : columns;
+    } catch(e) { /* fallback to all columns */ }
+  } else {
+    // Simple heuristic: numeric-dominant columns → metrics
+    metrics = columns.filter(function(col) {
+      var numCount = data.slice(0, 20).filter(function(row) {
+        return typeof row[col] === 'number' || (!isNaN(parseFloat(row[col])) && row[col] !== '');
+      }).length;
+      return numCount >= 10;
+    });
+    dims = columns.filter(function(col) { return metrics.indexOf(col) === -1; });
+    if (!dims.length)    dims    = columns;
+    if (!metrics.length) metrics = columns;
+  }
+
+  var $x = $('#select-xaxis').empty();
+  var $y = $('#select-yaxis').empty();
+
+  dims.forEach(function(col) {
+    $x.append($('<option>').val(col).text(col));
+  });
+  metrics.forEach(function(col) {
+    $y.append($('<option>').val(col).text(col));
+  });
+
+  // Sensible defaults: first dim for x, first metric for y
+  if (dims.length)    $x.val(dims[0]);
+  if (metrics.length) $y.val(metrics[0]);
+}
+
+// ── Load data (CSV parse result or mock array) ───────────────────
+function loadData(data, label) {
+  // Filter empty rows
+  currentData = data.filter(function(row) {
+    return Object.values(row).some(function(v) { return v != null && v !== ''; });
+  });
+
+  populateAxisDropdowns(currentData);
+
+  $('#data-status').text(label + ' — ' + currentData.length + ' rows loaded').show();
+  $('#config-panel').show();
+  $('#btn-render').prop('disabled', false);
+}
+
+// ── Parse CSV file with Papa Parse ──────────────────────────────
+function handleCSVFile(file) {
+  Papa.parse(file, {
+    header:        true,
+    dynamicTyping: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      if (!results.data || !results.data.length) {
+        alert('CSV appears empty or could not be parsed.');
+        return;
+      }
+      loadData(results.data, '"' + file.name + '"');
+    },
+    error: function(err) {
+      alert('CSV parse error: ' + err.message);
+    }
+  });
+}
+
+// ── Render / destroy widget ──────────────────────────────────────
+function renderWidget() {
+  var xAxis = $('#select-xaxis').val();
+  var yAxis = $('#select-yaxis').val();
+  var title = $('#input-title').val() || 'My Widget';
+
+  if (!currentData || !currentData.length) { alert('No data loaded.'); return; }
+  if (!xAxis || !yAxis) { alert('Please select X and Y axis columns.'); return; }
+
+  // Destroy previous instance to avoid Chart.js canvas reuse warnings
+  if (widgetMounted) {
+    try { $('#playground-widget').dataWidget('destroy'); } catch(e) {}
+    $('#playground-widget').empty();
+  }
+
+  $('#preview-empty').hide();
+  $('#playground-widget').dataWidget({
+    dataset: currentData,
+    xAxis:   xAxis,
+    yAxis:   yAxis,
+    view:    selectedView,
+    size:    selectedSize,
+    title:   title
+  });
+  widgetMounted = true;
+}
+
+// ── Reset everything ─────────────────────────────────────────────
+function resetPlayground() {
+  if (widgetMounted) {
+    try { $('#playground-widget').dataWidget('destroy'); } catch(e) {}
+    $('#playground-widget').empty();
+    widgetMounted = false;
+  }
+  currentData = null;
+  selectedView = 'table';
+  selectedSize = 'md';
+
+  $('#csv-file-input').val('');
+  $('#data-status').hide();
+  $('#config-panel').hide();
+  $('#preview-empty').show();
+
+  // Reset button active states
+  $('.btn-group [data-view]').removeClass('active');
+  $('.btn-group [data-view="table"]').addClass('active');
+  $('.btn-group [data-size]').removeClass('active');
+  $('.btn-group [data-size="md"]').addClass('active');
+  $('#input-title').val('My Widget');
+}
+
+// ── jQuery ready ─────────────────────────────────────────────────
+$(function() {
+
+  // Upload zone: click to open file picker (must use native .click(), not jQuery trigger)
+  $('#upload-zone').on('click', function(e) {
+    if (!$(e.target).is('input')) { document.getElementById('csv-file-input').click(); }
+  });
+  $('#upload-zone').on('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('csv-file-input').click(); }
+  });
+
+  // File input change
+  $('#csv-file-input').on('change', function() {
+    var file = this.files[0];
+    if (file) handleCSVFile(file);
+  });
+
+  // Drag and drop
+  $('#upload-zone').on('dragover dragenter', function(e) {
+    e.preventDefault();
+    $(this).addClass('drag-over');
+  }).on('dragleave drop', function(e) {
+    e.preventDefault();
+    $(this).removeClass('drag-over');
+    if (e.type === 'drop') {
+      var file = e.originalEvent.dataTransfer.files[0];
+      if (file && file.name.endsWith('.csv')) {
+        handleCSVFile(file);
+      } else {
+        alert('Please drop a .csv file.');
+      }
+    }
+  });
+
+  // Sample data button
+  $('#btn-sample-data').on('click', function() {
+    loadData(mockData.slice(), 'Sample data');
+  });
+
+  // View type buttons
+  $(document).on('click', '.btn-group [data-view]', function() {
+    selectedView = $(this).data('view');
+    $(this).closest('.btn-group').find('.size-btn').removeClass('active');
+    $(this).addClass('active');
+  });
+
+  // Size buttons
+  $(document).on('click', '.btn-group [data-size]', function() {
+    selectedSize = $(this).data('size');
+    $(this).closest('.btn-group').find('.size-btn').removeClass('active');
+    $(this).addClass('active');
+  });
+
+  // Render button
+  $('#btn-render').on('click', renderWidget);
+
+  // Reset button
+  $('#btn-reset').on('click', resetPlayground);
+});
+</script>
+</body>
+</html>

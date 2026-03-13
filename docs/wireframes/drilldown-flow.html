@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Widget — Drill-down Flow · Base.vn DS V0.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── Wireframe preview page shell (wireframe-only, not production) ── */
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: #f4f4f4;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+/* ─── Vibe Widget Design Tokens (scoped) ───────────────────── */
+.vibe-widget {
+  /* === Project Brand Colors (from CSS/config.css) === */
+  --vw-blue: #1974d8;
+  --vw-red: #D96C6C;
+  --vw-green: #17C286;
+  --vw-orange: #ED6334;
+  --vw-yellow: #FFD000;
+  --vw-success: #2cb30b;
+  --vw-error: #c34343;
+  --vw-key: #F56433;
+  --vw-highlight: #FCD32D;
+  --vw-warning: #FF9800;
+
+  /* Status colors */
+  --vw-status-0: #bbb;
+  --vw-status-1: #f24a37;
+  --vw-status-2: #f9c134;
+  --vw-status-3: #bce222;
+  --vw-status-4: #6de21f;
+  --vw-status-5: #24d82d;
+  --vw-status-6: #0fc118;
+
+  /* Background scale */
+  --vw-bg1: #fafafa;
+  --vw-bg2: #f8f8f8;
+  --vw-bg3: #f4f4f4;
+  --vw-bg4: #eeeeee;
+
+  /* Text */
+  --vw-dark: #444444;
+  --vw-sub: #999999;
+  --vw-gray: #eeeeee;
+  --vw-xgray: #aaaaaa;
+
+  /* === Semantic Tokens === */
+  --vw-color-primary: var(--vw-blue);
+  --vw-color-primary-hover: #1560b8;
+  --vw-color-text: var(--vw-dark);
+  --vw-color-text-secondary: var(--vw-sub);
+  --vw-color-text-muted: var(--vw-xgray);
+  --vw-color-border: var(--vw-bg4);
+  --vw-color-border-strong: #dddddd;
+  --vw-color-bg: #ffffff;
+  --vw-color-bg-subtle: var(--vw-bg1);
+  --vw-color-bg-muted: var(--vw-bg3);
+  --vw-color-success: var(--vw-success);
+  --vw-color-error: var(--vw-error);
+  --vw-color-warning: var(--vw-warning);
+  --vw-color-key: var(--vw-key);
+  --vw-color-highlight: var(--vw-highlight);
+
+  /* === Layout Tokens === */
+  --vw-radius-sm: 4px;
+  --vw-radius-md: 6px;
+  --vw-radius-lg: 8px;
+  --vw-radius-xl: 12px;
+  --vw-radius-full: 9999px;
+  --vw-shadow-sm: 0 1px 3px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.06);
+  --vw-shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --vw-shadow-lg: 0 10px 15px rgba(0,0,0,0.10), 0 4px 6px rgba(0,0,0,0.05);
+  --vw-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vw-transition: 200ms ease;
+
+  /* === Container base === */
+  font-family: var(--vw-font);
+  font-size: 14px;
+  color: var(--vw-color-text);
+  box-sizing: border-box;
+}
+.vibe-widget *, .vibe-widget *::before, .vibe-widget *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ─── Component Styles ──────────────────────────────────────── */
+/* ─── Base.vn Design System V0.2 Tokens ─────────────────── */
+
+
+
+
+
+/* ─── Annotation helpers ─────────────────────────────────── */
+.vibe-widget .anno {
+  font-size: 11px;
+  font-weight: 500;
+  color: #9B59B6;
+  background: #F3E8FF;
+  border: 1px dashed #C084FC;
+  border-radius: 3px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  display: inline-block;
+}
+.vibe-widget .anno-section {
+  font-size: 10px;
+  color: #9B59B6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.vibe-widget .page-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+/* ─── Change 3: vibe-widget + data-size variants ─────────── */
+.vibe-widget {
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-lg);
+  box-shadow: var(--vw-shadow-sm);
+  overflow: hidden;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.vibe-widget[data-size="sm"] .vw-filter-bar { display: none; }
+.vibe-widget[data-size="sm"] .vw-tab-label { display: none; }
+.vibe-widget[data-size="sm"] .vw-insight-bar { display: none; }
+.vibe-widget[data-size="md"] .vw-insight-bar { display: none; }
+
+/* ─── Toolbar ────────────────────────────────────────────── */
+.vibe-widget .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  flex-wrap: wrap;
+}
+.vibe-widget .toolbar__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vw-color-text);
+}
+.vibe-widget .toolbar__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--vw-color-border);
+  margin: 0 4px;
+}
+/* Change 1: tabs with icon + label */
+.vibe-widget .tab {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.vibe-widget .tab.active { color: var(--vw-color-primary); border-bottom-color: var(--vw-color-primary); }
+.vibe-widget .toolbar__spacer { flex: 1; }
+.vibe-widget .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-family: var(--vw-font);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text);
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+}
+.vibe-widget .btn-icon {
+  padding: 5px 7px;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text-secondary);
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Change 2: Insight Bar ──────────────────────────────── */
+.vibe-widget .vw-insight-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+  gap: 0 20px;
+  flex-wrap: wrap;
+}
+.vibe-widget .vw-insight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--vw-color-text);
+  white-space: nowrap;
+  padding: 2px 0;
+}
+.vibe-widget .vw-insight-chip .chip-label { color: var(--vw-color-text-secondary); font-weight: 400; }
+.vibe-widget .vw-insight-chip .chip-value { font-weight: 600; }
+.vibe-widget .chip-trend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 100px;
+}
+.vibe-widget .chip-trend.up { background: #DCFCE7; color: #15803D; }
+.vibe-widget .chip-trend.down { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .chip-trend.neutral { background: var(--vw-color-bg-muted); color: var(--vw-color-text-secondary); }
+.vibe-widget .vw-insight-spacer { flex: 1; }
+.vibe-widget .vw-insight-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: background 120ms;
+}
+.vibe-widget .vw-insight-expand:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .vw-insight-expand::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: var(--vw-color-text);
+  color: #fff;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: var(--vw-radius-sm);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.vibe-widget .vw-insight-expand:hover::after { opacity: 1; }
+
+/* Change 2: Insight Panel */
+.vibe-widget .vw-insight-panel {
+  background: var(--vw-color-bg);
+  border-bottom: 1px solid var(--vw-color-border);
+  padding: 12px 16px;
+}
+.vibe-widget .vw-insight-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.vibe-widget .vw-insight-panel-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vibe-widget .vw-insight-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--vw-radius-sm);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+}
+.vibe-widget .vw-insight-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vibe-widget .vw-insight-card {
+  background: var(--vw-color-bg-subtle);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vibe-widget .vw-insight-card-label { font-size: 11px; color: var(--vw-color-text-secondary); }
+.vibe-widget .vw-insight-card-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--vw-color-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.vibe-widget .vw-insight-card-footer { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.vibe-widget .vw-insight-card-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 100px;
+}
+.vibe-widget .vw-insight-card-badge.up { background: #DCFCE7; color: #15803D; }
+.vibe-widget .vw-insight-card-badge.down { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .vw-insight-card-badge.neutral { background: var(--vw-color-bg-muted); color: var(--vw-color-text-secondary); }
+.vibe-widget .card-sparkline {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  margin-left: auto;
+}
+.vibe-widget .card-sparkline span {
+  display: inline-block;
+  width: 4px;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+/* ─── Filter Bar ─────────────────────────────────────────── */
+.vibe-widget .vw-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+  flex-wrap: wrap;
+}
+.vibe-widget .filter-bar__label { font-size: 12px; font-weight: 500; color: var(--vw-color-text-secondary); }
+.vibe-widget .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 100px;
+  cursor: pointer;
+}
+.vibe-widget .chip-date { background: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.vibe-widget .chip-close-svg { display: inline-flex; align-items: center; opacity: 0.55; cursor: pointer; }
+.vibe-widget .filter-bar__spacer { flex: 1; }
+.vibe-widget .filter-clear { font-size: 12px; color: var(--vw-color-primary); cursor: pointer; text-decoration: underline; background: none; border: none; font-family: var(--vw-font); }
+
+/* ─── Breadcrumb Bar ─────────────────────────────────────── */
+.vibe-widget .breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  flex-wrap: wrap;
+}
+.vibe-widget .breadcrumb-item {
+  font-size: 13px;
+  color: var(--vw-color-primary);
+  cursor: pointer;
+  font-weight: 500;
+  transition: color 120ms;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.vibe-widget .breadcrumb-item:hover { color: var(--vw-color-primary-hover); text-decoration: underline; }
+.vibe-widget .breadcrumb-item.current {
+  color: var(--vw-color-text);
+  font-weight: 600;
+  cursor: default;
+}
+/* Change 1: breadcrumb chevron separator as SVG */
+.vibe-widget .breadcrumb-sep {
+  display: inline-flex;
+  align-items: center;
+  color: var(--vw-color-text-muted);
+  user-select: none;
+}
+.vibe-widget .breadcrumb-clear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--vw-radius-md);
+  transition: background 120ms, color 120ms;
+  background: none;
+  border: none;
+  font-family: var(--vw-font);
+}
+.vibe-widget .breadcrumb-clear:hover { background: var(--vw-color-bg-subtle); color: var(--vw-color-error); }
+
+/* ─── Drill Context Bar ──────────────────────────────────── */
+.vibe-widget .drill-context-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #FFFBEB;
+  border-bottom: 1px solid #FDE68A;
+  flex-wrap: wrap;
+}
+.vibe-widget .drill-context-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: #78350F;
+  flex: 1;
+}
+.vibe-widget .drill-context-text strong { font-weight: 700; }
+.vibe-widget .drill-reset-link {
+  font-size: 12px;
+  color: #92400E;
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  font-family: var(--vw-font);
+  font-weight: 500;
+}
+
+/* ─── Table ──────────────────────────────────────────────── */
+.vibe-widget .table-wrap { overflow-x: auto; }
+.vibe-widget table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vibe-widget thead tr { background: var(--vw-color-bg-subtle); border-bottom: 1px solid var(--vw-color-border-strong); }
+.vibe-widget th {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-align: left;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vibe-widget th.r, .vibe-widget td.r { text-align: right; }
+/* Change 1: SVG sort icon wrappers */
+.vibe-widget .sort-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  opacity: 0.4;
+}
+.vibe-widget th.sorted .sort-icon-wrap { opacity: 1; color: var(--vw-color-primary); }
+.vibe-widget tbody tr {
+  border-bottom: 1px solid var(--vw-color-border);
+  cursor: pointer;
+  transition: background 100ms;
+}
+.vibe-widget tbody tr:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget tbody tr:nth-child(even) { background: #FAFAFA; }
+.vibe-widget tbody tr:nth-child(even):hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget tbody tr.selected { background: #EFF6FF !important; }
+.vibe-widget td { padding: 10px 16px; color: var(--vw-color-text); white-space: nowrap; }
+.vibe-widget td.r { font-variant-numeric: tabular-nums; font-weight: 500; }
+.vibe-widget td.muted { color: var(--vw-color-text-secondary); }
+.vibe-widget td.link { color: var(--vw-color-primary); font-weight: 500; text-decoration: underline; cursor: pointer; }
+
+/* Badges */
+.vibe-widget .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 100px;
+}
+.vibe-widget .badge-success { background: #DCFCE7; color: #15803D; }
+.vibe-widget .badge-warning { background: #FEF3C7; color: #92400E; }
+.vibe-widget .badge-danger { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .payment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--vw-color-text-secondary);
+  background: var(--vw-color-bg-muted);
+  border-radius: var(--vw-radius-sm);
+  padding: 2px 7px;
+}
+.vibe-widget .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+
+/* ─── Footer ─────────────────────────────────────────────── */
+.vibe-widget .footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+}
+.vibe-widget .footer__count { font-size: 12px; color: var(--vw-color-text-secondary); }
+.vibe-widget .footer__spacer { flex: 1; }
+.vibe-widget .pagination { display: flex; align-items: center; gap: 4px; }
+.vibe-widget .page-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  font-family: var(--vw-font);
+}
+.vibe-widget .page-btn.active { background: var(--vw-color-primary); border-color: var(--vw-color-primary); color: #fff; }
+
+/* ─── Detail Panel ───────────────────────────────────────── */
+.vibe-widget .detail-panel {
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-lg);
+  box-shadow: var(--vw-shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-width: 960px;
+  margin: 24px auto 0;
+}
+.vibe-widget .detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--vw-color-border);
+}
+.vibe-widget .detail-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--vw-radius-md);
+  background: #FEF3C7;
+  color: #92400E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.vibe-widget .detail-merchant-name { font-size: 15px; font-weight: 600; }
+.vibe-widget .detail-tx-id { font-size: 12px; color: var(--vw-color-text-secondary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.vibe-widget .detail-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  cursor: pointer;
+  color: var(--vw-color-text-secondary);
+  background: var(--vw-color-bg);
+  flex-shrink: 0;
+  transition: background 120ms;
+}
+.vibe-widget .detail-close:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .detail-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vw-color-border);
+}
+.vibe-widget .detail-row:last-child { border-bottom: none; }
+.vibe-widget .detail-row:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .detail-label { font-size: 12px; color: var(--vw-color-text-secondary); font-weight: 500; }
+.vibe-widget .detail-value { font-size: 13px; font-weight: 500; }
+.vibe-widget .detail-value.amount { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vibe-widget .sub-header {
+  padding: 10px 16px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-top: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg-subtle);
+}
+.vibe-widget .sub-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.vibe-widget .sub-table th {
+  padding: 8px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--vw-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+}
+.vibe-widget .sub-table th.r, .vibe-widget .sub-table td.r { text-align: right; }
+.vibe-widget .sub-table td { padding: 9px 12px; border-bottom: 1px solid var(--vw-color-border); font-variant-numeric: tabular-nums; }
+.vibe-widget .sub-table tbody tr:last-child td { border-bottom: none; }
+.vibe-widget .sub-table tbody tr:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .detail-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--vw-color-border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.vibe-widget .btn-ghost {
+  padding: 7px 14px;
+  font-family: var(--vw-font);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text-secondary);
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vibe-widget .btn-primary {
+  padding: 7px 14px;
+  font-family: var(--vw-font);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--vw-color-primary);
+  border: 1px solid var(--vw-color-primary);
+  color: #fff;
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vibe-widget .btn-primary:hover { background: var(--vw-color-primary-hover); }
+
+/* ─── Change 3: Size switcher ────────────────────────────── */
+.vibe-widget .size-switcher-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vibe-widget .size-switcher-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vibe-widget .size-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--vw-font);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  transition: all 120ms;
+}
+.vibe-widget .size-btn.active, .vibe-widget .size-btn:hover { background: var(--vw-color-primary); border-color: var(--vw-color-primary); color: #fff; }
+</style>
+</head>
+<body>
+
+<p class="page-title">Wireframe · Drill-down Flow — Breadcrumb + Context Bar + Detail Panel · Base.vn DS V0.2</p>
+
+<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+  <span class="anno">State: drilled to APAC → Vietnam → Shopee · Row 3 selected → detail panel open</span>
+  <span class="anno">Change 1: SVG icons on tabs, breadcrumb chevrons, sort icons, close icons</span>
+  <span class="anno">Change 2: insight bar above filter bar · Change 3: data-size switcher</span>
+</div>
+
+<!-- Change 3: size switcher -->
+<div class="size-switcher-wrap">
+  <span class="size-switcher-label">Size:</span>
+  <button class="size-btn" onclick="setSize('sm')" id="btn-sm" title="Compact — 320px min">S</button>
+  <button class="size-btn" onclick="setSize('md')" id="btn-md" title="Default — 480px min">M</button>
+  <button class="size-btn active" onclick="setSize('lg')" id="btn-lg" title="Expanded — 720px min">L</button>
+  <span id="size-label" style="font-size:11px;color:var(--color-text-secondary);margin-left:4px;">lg — full filter bar + insight bar + full table</span>
+  <span class="anno" style="margin-left:8px;">Change 3: toggles data-size on widget</span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  WIDGET — DRILLED STATE                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="vibe-widget" data-size="lg" id="drill-widget">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <span class="toolbar__title">Transaction Analytics</span>
+    <div class="toolbar__divider"></div>
+
+    <!-- Change 1: tabs with SVG icons + labels -->
+    <!-- Table — active -->
+    <div class="tab active" title="Table view">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Table view">
+        <title>Table view</title>
+        <rect x="1" y="1" width="6" height="6" rx="1"/>
+        <rect x="9" y="1" width="6" height="6" rx="1"/>
+        <rect x="1" y="9" width="6" height="6" rx="1"/>
+        <rect x="9" y="9" width="6" height="6" rx="1"/>
+      </svg>
+      <span class="vw-tab-label">Table</span>
+    </div>
+    <div class="tab" title="Pie chart">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Pie chart">
+        <title>Pie chart</title>
+        <path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z" fill="currentColor" opacity="0.25" stroke="none"/>
+        <path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z"/>
+        <circle cx="8" cy="8" r="6.5"/>
+      </svg>
+      <span class="vw-tab-label">Pie</span>
+    </div>
+    <div class="tab" title="Line chart">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Line chart">
+        <title>Line chart</title>
+        <polyline points="1,12 4.5,6 8,9 11.5,4 15,6"/>
+        <circle cx="4.5" cy="6" r="1.5" fill="currentColor" stroke="none"/>
+        <circle cx="11.5" cy="4" r="1.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="vw-tab-label">Line</span>
+    </div>
+    <div class="tab" title="Bar chart">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Bar chart">
+        <title>Bar chart</title>
+        <rect x="1" y="6" width="3.5" height="9" rx="1"/>
+        <rect x="6.25" y="3" width="3.5" height="12" rx="1"/>
+        <rect x="11.5" y="8" width="3.5" height="7" rx="1"/>
+      </svg>
+      <span class="vw-tab-label">Bar</span>
+    </div>
+
+    <div class="toolbar__spacer"></div>
+
+    <!-- Axis selector -->
+    <button class="btn-secondary">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Axis selector">
+        <title>Axis selector</title>
+        <line x1="3" y1="13" x2="3" y2="3"/>
+        <line x1="3" y1="3" x2="5.5" y2="5.5"/>
+        <line x1="3" y1="3" x2="0.5" y2="5.5"/>
+        <line x1="3" y1="13" x2="13" y2="13"/>
+        <line x1="13" y1="13" x2="10.5" y2="10.5"/>
+        <line x1="13" y1="13" x2="10.5" y2="15.5"/>
+      </svg>
+      X: Category · Y: Amount
+      <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,3 5,7 8,3"/></svg>
+    </button>
+
+    <!-- Filter toggle -->
+    <button class="btn-icon" title="Toggle filters">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Filter">
+        <title>Filter</title>
+        <polygon points="1,2 15,2 9,9 9,15 7,15 7,9"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── CHANGE 2: INSIGHT BAR ──────────────────────────────
+       annotation: bg #F8F9FA · border-bottom #E9ECEF · 3 KPI chips (Shopee drilled context)
+       class .vw-insight-bar — hidden in sm + md                                      -->
+  <div class="vw-insight-bar">
+    <span class="anno" style="margin-right:10px;font-size:10px;">INSIGHT BAR — Change 2 · Shopee drilled context · hidden in sm+md</span>
+
+    <span class="vw-insight-chip">
+      <span class="chip-label">Shopee Revenue</span>
+      <span class="chip-value">₫ 184.3M</span>
+      <span class="chip-trend up">▲ 12.4%</span>
+    </span>
+    <span class="vw-insight-chip">
+      <span class="chip-label">Transactions</span>
+      <span class="chip-value">284</span>
+    </span>
+    <span class="vw-insight-chip">
+      <span class="chip-label">Avg Value</span>
+      <span class="chip-value">₫ 649K</span>
+      <span class="chip-trend up">▲ 5.2%</span>
+    </span>
+
+    <div class="vw-insight-spacer"></div>
+
+    <button class="vw-insight-expand" data-tooltip="View full insights" aria-label="View full insights"
+      onclick="toggleInsightPanel()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Expand insights">
+        <title>Expand insights</title>
+        <circle cx="6.5" cy="6.5" r="4.5"/>
+        <line x1="10" y1="10" x2="14.5" y2="14.5"/>
+        <line x1="4.5" y1="6.5" x2="8.5" y2="6.5"/>
+        <line x1="6.5" y1="4.5" x2="6.5" y2="8.5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Change 2: Full Insight Panel -->
+  <div class="vw-insight-panel" id="drill-insight-panel" style="display:none;">
+    <div class="vw-insight-panel-header">
+      <span class="vw-insight-panel-title">Auto-computed Insights · Shopee Vietnam · Last 30 days</span>
+      <span class="anno" style="margin-right:8px;font-size:10px;">INSIGHT PANEL — 2-col grid · trend badges · CSS sparklines · close X</span>
+      <button class="vw-insight-panel-close" onclick="closeInsightPanel()" aria-label="Close insight panel">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Close">
+          <title>Close</title>
+          <line x1="2" y1="2" x2="10" y2="10"/>
+          <line x1="10" y1="2" x2="2" y2="10"/>
+        </svg>
+      </button>
+    </div>
+    <div class="vw-insight-cards">
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Shopee Revenue (30d)</span>
+        <span class="vw-insight-card-value">₫ 184.3M</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge up">▲ 12.4%</span>
+          <div class="card-sparkline"><span style="height:7px;background:#22C55E;"></span><span style="height:10px;background:#22C55E;"></span><span style="height:9px;background:#22C55E;"></span><span style="height:13px;background:#22C55E;"></span><span style="height:16px;background:#22C55E;"></span></div>
+        </div>
+      </div>
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Total Transactions</span>
+        <span class="vw-insight-card-value">284</span>
+        <div class="vw-insight-card-footer"><span class="vw-insight-card-badge neutral">Shopee · VN</span></div>
+      </div>
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Avg Transaction Value</span>
+        <span class="vw-insight-card-value">₫ 649K</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge up">▲ 5.2%</span>
+          <div class="card-sparkline"><span style="height:9px;background:#3B82F6;"></span><span style="height:10px;background:#3B82F6;"></span><span style="height:9px;background:#3B82F6;"></span><span style="height:12px;background:#3B82F6;"></span><span style="height:14px;background:#3B82F6;"></span></div>
+        </div>
+      </div>
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Pending Reviews</span>
+        <span class="vw-insight-card-value">12</span>
+        <div class="vw-insight-card-footer"><span class="vw-insight-card-badge down">▲ 3 vs prior month</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FILTER BAR ─────────────────────────────────────────
+       annotation: class .vw-filter-bar — hidden in sm via CSS                       -->
+  <div class="vw-filter-bar">
+    <span class="anno" style="font-size:10px;">FILTER BAR — class .vw-filter-bar · hidden in sm</span>
+    <span class="filter-bar__label">Filters:</span>
+    <span class="chip chip-date">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Date"><title>Date filter</title><rect x="1" y="2" width="10" height="9" rx="1.5"/><line x1="1" y1="5" x2="11" y2="5"/><line x1="4" y1="1" x2="4" y2="3"/><line x1="8" y1="1" x2="8" y2="3"/></svg>
+      Last 30 days
+      <span class="chip-close-svg"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+    </span>
+    <div class="filter-bar__spacer"></div>
+    <button class="filter-clear">Clear all</button>
+  </div>
+
+  <!-- ── BREADCRUMB BAR ─────────────────────────────────────
+       annotation: Change 1 — chevron separators as inline SVG                       -->
+  <div class="breadcrumb-bar">
+    <span class="anno" style="margin-right:8px;font-size:10px;">BREADCRUMB — Change 1: chevron › as SVG · primary blue links · current = bold text-primary</span>
+
+    <span class="breadcrumb-item">
+      <!-- Change 1: drill-down zoom icon on first crumb -->
+      All Transactions
+    </span>
+
+    <!-- Change 1: chevron-right SVG separator -->
+    <span class="breadcrumb-sep" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <title>Navigate forward</title>
+        <polyline points="5,2 10,7 5,12"/>
+      </svg>
+    </span>
+
+    <span class="breadcrumb-item">APAC</span>
+
+    <span class="breadcrumb-sep" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <title>Navigate forward</title>
+        <polyline points="5,2 10,7 5,12"/>
+      </svg>
+    </span>
+
+    <span class="breadcrumb-item">Vietnam</span>
+
+    <span class="breadcrumb-sep" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <title>Navigate forward</title>
+        <polyline points="5,2 10,7 5,12"/>
+      </svg>
+    </span>
+
+    <span class="breadcrumb-item current">
+      <!-- Change 1: drill zoom icon on current level -->
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Current drill level">
+        <title>Current drill level</title>
+        <circle cx="6" cy="6" r="4"/>
+        <line x1="9.5" y1="9.5" x2="13" y2="13"/>
+        <line x1="4" y1="6" x2="8" y2="6"/>
+        <line x1="6" y1="4" x2="6" y2="8"/>
+      </svg>
+      Shopee
+    </span>
+
+    <button class="breadcrumb-clear">
+      <!-- Change 1: close × as SVG -->
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Reset drill-down">
+        <title>Reset drill-down</title>
+        <line x1="2" y1="2" x2="10" y2="10"/>
+        <line x1="10" y1="2" x2="2" y2="10"/>
+      </svg>
+      Reset drill-down
+    </button>
+  </div>
+
+  <!-- ── DRILL CONTEXT BAR ───────────────────────────────── -->
+  <div class="drill-context-bar">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#92400E" stroke-width="1.5" style="flex-shrink:0" aria-label="Warning">
+      <title>Warning</title>
+      <path d="M8 1L15 14H1L8 1Z"/>
+      <line x1="8" y1="6" x2="8" y2="10"/>
+      <circle cx="8" cy="12.5" r="0.6" fill="#92400E" stroke="none"/>
+    </svg>
+    <span class="drill-context-text">
+      Filtered by: <strong>Region = APAC</strong> → <strong>Country = Vietnam</strong> → <strong>Merchant = Shopee</strong>
+      &nbsp;·&nbsp; Last 30 days &nbsp;·&nbsp; 284 transactions
+    </span>
+    <span class="anno" style="font-size:10px;">bg #FFFBEB · border #FDE68A · warning color #78350F</span>
+    <button class="drill-reset-link">Reset to All Transactions</button>
+  </div>
+
+  <!-- ── SUB-TRANSACTION TABLE ───────────────────────────── -->
+  <div class="table-wrap">
+    <div style="padding:6px 16px 4px;background:var(--color-bg-subtle);border-bottom:1px solid var(--color-border);">
+      <span class="anno">Zoomed table — Shopee sub-transactions · click row → detail panel · Change 1: SVG sort icons</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="sorted">TX ID
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Sort ascending"><title>Sort ascending</title><polyline points="2,7 5,3 8,7"/></svg>
+            </span>
+          </th>
+          <th>Date &amp; Time</th>
+          <th>Description</th>
+          <th>Payment Method</th>
+          <th class="r">Amount
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Sort"><title>Sort</title><polyline points="2,3.5 5,1 8,3.5"/><polyline points="2,6.5 5,9 8,6.5"/></svg>
+            </span>
+          </th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="link">TXN-00187654</td>
+          <td class="muted">Mar 10, 2026 · 14:23</td>
+          <td>Shopee Flash Sale — Electronics</td>
+          <td><span class="payment-badge">Visa ····4521</span></td>
+          <td class="r">₫ 4,250,000</td>
+          <td><span class="badge badge-success"><span class="dot" style="background:#22C55E"></span>Completed</span></td>
+        </tr>
+        <tr>
+          <td class="link">TXN-00187601</td>
+          <td class="muted">Mar 10, 2026 · 11:05</td>
+          <td>Shopee Mall — Fashion &amp; Apparel</td>
+          <td><span class="payment-badge">MoMo</span></td>
+          <td class="r">₫ 1,890,000</td>
+          <td><span class="badge badge-success"><span class="dot" style="background:#22C55E"></span>Completed</span></td>
+        </tr>
+        <!-- Row 3 — SELECTED, detail panel open -->
+        <tr class="selected">
+          <td style="color:#1D4ED8;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;">
+            <!-- Change 1: drill-down zoom icon on selected row -->
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0;" aria-label="Selected row — detail open">
+              <title>Detail panel open</title>
+              <circle cx="6" cy="6" r="4"/>
+              <line x1="9.5" y1="9.5" x2="13" y2="13"/>
+              <line x1="4" y1="6" x2="8" y2="6"/>
+              <line x1="6" y1="4" x2="6" y2="8"/>
+            </svg>
+            TXN-00187450
+          </td>
+          <td class="muted">Mar 09, 2026 · 21:47</td>
+          <td>Shopee Pay — Wallet Top-up</td>
+          <td><span class="payment-badge">VietinBank ····8823</span></td>
+          <td class="r" style="font-weight:700;">₫ 10,000,000</td>
+          <td><span class="badge badge-warning"><span class="dot" style="background:#F59E0B"></span>Pending</span></td>
+        </tr>
+        <tr>
+          <td class="link">TXN-00187348</td>
+          <td class="muted">Mar 09, 2026 · 16:30</td>
+          <td>Shopee Supermarket — Household</td>
+          <td><span class="payment-badge">Mastercard ····9012</span></td>
+          <td class="r">₫ 720,000</td>
+          <td><span class="badge badge-success"><span class="dot" style="background:#22C55E"></span>Completed</span></td>
+        </tr>
+        <tr>
+          <td class="link">TXN-00187201</td>
+          <td class="muted">Mar 09, 2026 · 09:14</td>
+          <td>Shopee Live — Beauty Products</td>
+          <td><span class="payment-badge">ZaloPay</span></td>
+          <td class="r">₫ 380,000</td>
+          <td><span class="badge badge-success"><span class="dot" style="background:#22C55E"></span>Completed</span></td>
+        </tr>
+        <tr>
+          <td class="link">TXN-00187098</td>
+          <td class="muted">Mar 08, 2026 · 18:55</td>
+          <td>Shopee International — Books</td>
+          <td><span class="payment-badge">Visa ····4521</span></td>
+          <td class="r">₫ 245,000</td>
+          <td><span class="badge badge-danger"><span class="dot" style="background:#EF4444"></span>Failed</span></td>
+        </tr>
+        <tr>
+          <td class="link">TXN-00186945</td>
+          <td class="muted">Mar 08, 2026 · 14:22</td>
+          <td>Shopee Mall — Smartphones</td>
+          <td><span class="payment-badge">Techcombank ····3301</span></td>
+          <td class="r">₫ 12,490,000</td>
+          <td><span class="badge badge-success"><span class="dot" style="background:#22C55E"></span>Completed</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span class="footer__count">Showing 7 of 284 Shopee transactions</span>
+    <div class="footer__spacer"></div>
+    <div class="pagination">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <span style="padding:0 4px;color:var(--color-text-tertiary);font-size:12px;">…</span>
+      <button class="page-btn">41</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div><!-- /drill-widget -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  TRANSACTION DETAIL PANEL                                 -->
+<!--  (static wireframe; production = fixed right overlay)     -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div style="max-width:960px;margin:0 auto;">
+  <div style="display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap;">
+    <span class="anno">DETAIL PANEL — production: fixed right-side overlay · backdrop rgba(0,0,0,0.25) · 360px wide</span>
+    <span class="anno">white bg · border #E9ECEF · shadow-lg · radius-lg · close via Escape / backdrop / × button (Change 1: SVG ×)</span>
+  </div>
+
+  <div class="detail-panel">
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="detail-avatar">SP</div>
+      <div>
+        <div class="detail-merchant-name">Shopee Vietnam</div>
+        <div class="detail-tx-id">#TXN-00187450 · Wallet Top-up</div>
+      </div>
+      <!-- Change 1: close button with SVG X icon -->
+      <button class="detail-close" title="Close (Escape)" aria-label="Close detail panel">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Close">
+          <title>Close</title>
+          <line x1="2" y1="2" x2="12" y2="12"/>
+          <line x1="12" y1="2" x2="2" y2="12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Fields -->
+    <div class="detail-row">
+      <span class="detail-label">Amount</span>
+      <span class="detail-value amount">₫ 10,000,000</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Date &amp; Time</span>
+      <span class="detail-value">Mar 09, 2026 · 21:47 ICT</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Category</span>
+      <span class="detail-value">Finance · Wallet Top-up</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Region</span>
+      <span class="detail-value">APAC · Vietnam · Ho Chi Minh City</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Status</span>
+      <span class="detail-value">
+        <span class="badge badge-warning">
+          <span class="dot" style="background:#F59E0B;display:inline-block;"></span>
+          Pending Review
+        </span>
+      </span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Payment Method</span>
+      <span class="detail-value"><span class="payment-badge">VietinBank ····8823</span></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Reference</span>
+      <span class="detail-value" style="color:var(--color-text-secondary);font-variant-numeric:tabular-nums;">REF-8F3A21C04D</span>
+    </div>
+    <div class="detail-row" style="border-bottom:none;">
+      <span class="detail-label">Merchant ID</span>
+      <span class="detail-value" style="color:var(--color-text-secondary);">MID-SHOPEE-VN-001</span>
+    </div>
+
+    <!-- Sub-transaction list -->
+    <div class="sub-header">Raw Transaction Entries (3 of 3)</div>
+    <table class="sub-table">
+      <thead>
+        <tr>
+          <th>TX ID</th>
+          <th>Date</th>
+          <th class="r">Amount</th>
+          <th>Status</th>
+          <th>Method</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--color-primary);font-weight:500;">TXN-00187450-A</td>
+          <td style="color:var(--color-text-secondary);">Mar 09 21:47</td>
+          <td class="r">₫ 5,000,000</td>
+          <td><span class="badge badge-warning" style="font-size:10px;">Pending</span></td>
+          <td><span class="payment-badge">VietinBank</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--color-primary);font-weight:500;">TXN-00187450-B</td>
+          <td style="color:var(--color-text-secondary);">Mar 09 21:47</td>
+          <td class="r">₫ 3,000,000</td>
+          <td><span class="badge badge-success" style="font-size:10px;">Completed</span></td>
+          <td><span class="payment-badge">VietinBank</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--color-primary);font-weight:500;">TXN-00187450-C</td>
+          <td style="color:var(--color-text-secondary);">Mar 09 21:48</td>
+          <td class="r">₫ 2,000,000</td>
+          <td><span class="badge badge-warning" style="font-size:10px;">Pending</span></td>
+          <td><span class="payment-badge">VietinBank</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="detail-footer">
+      <!-- Change 1: export icon on btn-ghost -->
+      <button class="btn-ghost">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Export row"><title>Export row</title><path d="M8 1v8"/><polyline points="5,6 8,9 11,6"/><path d="M2 13h12"/></svg>
+        Export Row
+      </button>
+      <!-- Change 1: expand/investigate icon on btn-primary -->
+      <button class="btn-primary">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Investigate"><title>Expand full insight</title><circle cx="6" cy="6" r="4"/><line x1="9.5" y1="9.5" x2="13" y2="13"/><line x1="4" y1="6" x2="8" y2="6"/><line x1="6" y1="4" x2="6" y2="8"/></svg>
+        Investigate
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ANNOTATION LEGEND ──────────────────────────────────── -->
+<div style="margin-top:24px;padding:16px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-lg);max-width:960px;margin-left:auto;margin-right:auto;">
+  <div class="anno-section">Annotation Legend — Drill-down Flow (Changes 1, 2, 3 Applied)</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Breadcrumb (Change 1)</strong><br>
+      Chevron separators: inline SVG polyline 14×14 · currentColor · aria-hidden · zoom icon on current crumb · close SVG on reset btn
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">View Tabs (Change 1)</strong><br>
+      All 4 tabs: 16×16 SVG + .vw-tab-label · icon-only in sm via CSS · aria-label + &lt;title&gt; on every SVG
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Close Icons (Change 1)</strong><br>
+      Detail panel close: SVG × 14×14 · Insight panel close: SVG × 12×12 · breadcrumb reset: SVG × 12×12 · all accessible
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Insight Bar (Change 2)</strong><br>
+      .vw-insight-bar · Shopee drilled context · 3 KPI chips · expand magnifier btn · hidden in sm+md · panel toggles on click
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Drill Context Bar</strong><br>
+      bg #FFFBEB · border #FDE68A · text #78350F · warning triangle SVG · "Reset" underline link (unchanged)
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Size Switcher (Change 3)</strong><br>
+      S/M/L buttons toggle data-size attr · sm hides filter+insight+tab-labels · md hides insight only · lg shows all
+    </div>
+  </div>
+</div>
+
+<script>
+/* Change 3: size switcher */
+var sizeLabels = {
+  sm: 'sm — compact · icon-only tabs · no filter/insight bars',
+  md: 'md — default · icon+label tabs · filter bar · no insight bar',
+  lg: 'lg — full filter bar + insight bar + full table'
+};
+function setSize(s) {
+  document.getElementById('drill-widget').setAttribute('data-size', s);
+  ['sm','md','lg'].forEach(function(x) {
+    document.getElementById('btn-' + x).classList.toggle('active', x === s);
+  });
+  document.getElementById('size-label').textContent = sizeLabels[s];
+}
+
+/* Change 2: insight panel toggle */
+function toggleInsightPanel() {
+  var panel = document.getElementById('drill-insight-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+function closeInsightPanel() {
+  document.getElementById('drill-insight-panel').style.display = 'none';
+}
+</script>
+
+</body>
+</html>

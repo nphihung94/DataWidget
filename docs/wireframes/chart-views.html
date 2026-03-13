@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Widget — Chart Views · Base.vn DS V0.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── Wireframe preview page shell (wireframe-only, not production) ── */
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: #f4f4f4;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+/* ─── Vibe Widget Design Tokens (scoped) ───────────────────── */
+.vibe-widget {
+  /* === Project Brand Colors (from CSS/config.css) === */
+  --vw-blue: #1974d8;
+  --vw-red: #D96C6C;
+  --vw-green: #17C286;
+  --vw-orange: #ED6334;
+  --vw-yellow: #FFD000;
+  --vw-success: #2cb30b;
+  --vw-error: #c34343;
+  --vw-key: #F56433;
+  --vw-highlight: #FCD32D;
+  --vw-warning: #FF9800;
+
+  /* Status colors */
+  --vw-status-0: #bbb;
+  --vw-status-1: #f24a37;
+  --vw-status-2: #f9c134;
+  --vw-status-3: #bce222;
+  --vw-status-4: #6de21f;
+  --vw-status-5: #24d82d;
+  --vw-status-6: #0fc118;
+
+  /* Background scale */
+  --vw-bg1: #fafafa;
+  --vw-bg2: #f8f8f8;
+  --vw-bg3: #f4f4f4;
+  --vw-bg4: #eeeeee;
+
+  /* Text */
+  --vw-dark: #444444;
+  --vw-sub: #999999;
+  --vw-gray: #eeeeee;
+  --vw-xgray: #aaaaaa;
+
+  /* === Semantic Tokens === */
+  --vw-color-primary: var(--vw-blue);
+  --vw-color-primary-hover: #1560b8;
+  --vw-color-text: var(--vw-dark);
+  --vw-color-text-secondary: var(--vw-sub);
+  --vw-color-text-muted: var(--vw-xgray);
+  --vw-color-border: var(--vw-bg4);
+  --vw-color-border-strong: #dddddd;
+  --vw-color-bg: #ffffff;
+  --vw-color-bg-subtle: var(--vw-bg1);
+  --vw-color-bg-muted: var(--vw-bg3);
+  --vw-color-success: var(--vw-success);
+  --vw-color-error: var(--vw-error);
+  --vw-color-warning: var(--vw-warning);
+  --vw-color-key: var(--vw-key);
+  --vw-color-highlight: var(--vw-highlight);
+
+  /* === Layout Tokens === */
+  --vw-radius-sm: 4px;
+  --vw-radius-md: 6px;
+  --vw-radius-lg: 8px;
+  --vw-radius-xl: 12px;
+  --vw-radius-full: 9999px;
+  --vw-shadow-sm: 0 1px 3px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.06);
+  --vw-shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --vw-shadow-lg: 0 10px 15px rgba(0,0,0,0.10), 0 4px 6px rgba(0,0,0,0.05);
+  --vw-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vw-transition: 200ms ease;
+
+
+  /* Chart palette mapped to project colors */
+  --vw-chart-1: var(--vw-blue);
+  --vw-chart-2: #8B5CF6;
+  --vw-chart-3: var(--vw-green);
+  --vw-chart-4: var(--vw-warning);
+  --vw-chart-5: var(--vw-error);
+  --vw-chart-6: #06B6D4;
+  --vw-chart-7: var(--vw-orange);
+  --vw-chart-8: #A78BFA;
+
+  /* === Container base === */
+  font-family: var(--vw-font);
+  font-size: 14px;
+  color: var(--vw-color-text);
+  box-sizing: border-box;
+}
+.vibe-widget *, .vibe-widget *::before, .vibe-widget *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ─── Component Styles ──────────────────────────────────────── */
+/* ─── Base.vn Design System V0.2 Tokens ─────────────────── */
+
+
+/* ─── Chart palette ──────────────────────────────────────── */
+
+
+
+
+
+/* ─── Annotation helpers ─────────────────────────────────── */
+.vibe-widget .anno {
+  font-size: 11px;
+  font-weight: 500;
+  color: #9B59B6;
+  background: #F3E8FF;
+  border: 1px dashed #C084FC;
+  border-radius: 3px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  display: inline-block;
+}
+.vibe-widget .anno-section {
+  font-size: 10px;
+  color: #9B59B6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.vibe-widget .page-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+/* ─── Layout: side-by-side widgets ──────────────────────── */
+.vibe-widget .charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ─── Change 3: vibe-widget + data-size ─────────────────── */
+.vibe-widget {
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-lg);
+  box-shadow: var(--vw-shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.vibe-widget[data-size="sm"] .vw-filter-bar { display: none; }
+.vibe-widget[data-size="sm"] .vw-tab-label { display: none; }
+.vibe-widget[data-size="sm"] .vw-insight-bar { display: none; }
+.vibe-widget[data-size="md"] .vw-insight-bar { display: none; }
+
+/* ─── Toolbar ────────────────────────────────────────────── */
+.vibe-widget .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.vibe-widget .toolbar__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vw-color-text);
+}
+.vibe-widget .toolbar__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--vw-color-border);
+  margin: 0 4px;
+}
+/* Change 1: tabs with icon + label */
+.vibe-widget .tab {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.vibe-widget .tab.active {
+  color: var(--vw-color-primary);
+  border-bottom-color: var(--vw-color-primary);
+}
+.vibe-widget .toolbar__spacer { flex: 1; }
+.vibe-widget .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-family: var(--vw-font);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text);
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vibe-widget .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text-secondary);
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+}
+
+/* ─── Change 2: Insight Bar ──────────────────────────────── */
+.vibe-widget .vw-insight-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+  gap: 0 20px;
+  flex-wrap: wrap;
+}
+.vibe-widget .vw-insight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--vw-color-text);
+  white-space: nowrap;
+  padding: 2px 0;
+}
+.vibe-widget .vw-insight-chip .chip-label { color: var(--vw-color-text-secondary); font-weight: 400; }
+.vibe-widget .vw-insight-chip .chip-value { font-weight: 600; }
+.vibe-widget .chip-trend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 100px;
+}
+.vibe-widget .chip-trend.up { background: #DCFCE7; color: #15803D; }
+.vibe-widget .chip-trend.down { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .chip-trend.neutral { background: var(--vw-color-bg-muted); color: var(--vw-color-text-secondary); }
+.vibe-widget .vw-insight-spacer { flex: 1; }
+.vibe-widget .vw-insight-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: background 120ms;
+}
+.vibe-widget .vw-insight-expand:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .vw-insight-expand::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: var(--vw-color-text);
+  color: #fff;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: var(--vw-radius-sm);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.vibe-widget .vw-insight-expand:hover::after { opacity: 1; }
+
+/* Change 2: Insight Panel */
+.vibe-widget .vw-insight-panel {
+  background: var(--vw-color-bg);
+  border-bottom: 1px solid var(--vw-color-border);
+  padding: 12px 16px;
+}
+.vibe-widget .vw-insight-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.vibe-widget .vw-insight-panel-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vibe-widget .vw-insight-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--vw-radius-sm);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+}
+.vibe-widget .vw-insight-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vibe-widget .vw-insight-card {
+  background: var(--vw-color-bg-subtle);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vibe-widget .vw-insight-card-label { font-size: 11px; color: var(--vw-color-text-secondary); }
+.vibe-widget .vw-insight-card-value { font-size: 18px; font-weight: 700; color: var(--vw-color-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.vibe-widget .vw-insight-card-footer { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.vibe-widget .vw-insight-card-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 100px;
+}
+.vibe-widget .vw-insight-card-badge.up { background: #DCFCE7; color: #15803D; }
+.vibe-widget .vw-insight-card-badge.down { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .vw-insight-card-badge.neutral { background: var(--vw-color-bg-muted); color: var(--vw-color-text-secondary); }
+.vibe-widget .card-sparkline {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  margin-left: auto;
+}
+.vibe-widget .card-sparkline span {
+  display: inline-block;
+  width: 4px;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+/* ─── Filter Bar ─────────────────────────────────────────── */
+.vibe-widget .vw-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.vibe-widget .filter-bar__label { font-size: 12px; font-weight: 500; color: var(--vw-color-text-secondary); }
+.vibe-widget .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 100px;
+  cursor: pointer;
+}
+.vibe-widget .chip-date { background: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.vibe-widget .chip-dim { background: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.vibe-widget .chip-close-svg { display: inline-flex; align-items: center; opacity: 0.55; cursor: pointer; }
+.vibe-widget .filter-bar__spacer { flex: 1; }
+.vibe-widget .filter-clear { font-size: 12px; color: var(--vw-color-primary); cursor: pointer; text-decoration: underline; background: none; border: none; font-family: var(--vw-font); }
+
+/* ─── Axis Selector Dropdown (open state) ───────────────── */
+.vibe-widget .axis-dropdown { position: relative; display: inline-block; }
+.vibe-widget .axis-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 280px;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-lg);
+  box-shadow: var(--vw-shadow-md);
+  padding: 12px;
+  z-index: 10;
+}
+.vibe-widget .axis-dropdown-panel h4 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.vibe-widget .axis-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+.vibe-widget .axis-col label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.vibe-widget .axis-chip-list { display: flex; flex-direction: column; gap: 4px; }
+.vibe-widget .axis-chip {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+  color: var(--vw-color-text-secondary);
+  border: 1px solid transparent;
+  transition: all 120ms;
+}
+.vibe-widget .axis-chip.selected { background: #DBEAFE; color: #1D4ED8; border-color: #BFDBFE; }
+.vibe-widget .axis-chip:hover:not(.selected) { background: var(--vw-color-bg-subtle); }
+
+/* ─── Chart Canvas Area ──────────────────────────────────── */
+.vibe-widget .chart-area {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 280px;
+  position: relative;
+}
+.vibe-widget .chart-subtitle {
+  font-size: 11px;
+  color: var(--vw-color-text-muted);
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* ─── Donut Chart ─────────────────────────────────────────── */
+.vibe-widget .donut-wrap { position: relative; width: 200px; height: 200px; flex-shrink: 0; }
+.vibe-widget .donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+}
+.vibe-widget .donut-center-value { font-size: 20px; font-weight: 600; color: var(--vw-color-text); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vibe-widget .donut-center-label { font-size: 11px; color: var(--vw-color-text-secondary); margin-top: 2px; }
+.vibe-widget svg.donut-svg { transform: rotate(-90deg); }
+
+/* ─── Legend ─────────────────────────────────────────────── */
+.vibe-widget .legend { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.vibe-widget .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--vw-radius-md);
+  transition: background 100ms;
+  cursor: pointer;
+}
+.vibe-widget .legend-item:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.vibe-widget .legend-label { font-size: 12px; font-weight: 500; color: var(--vw-color-text); flex: 1; }
+.vibe-widget .legend-amount { font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--vw-color-text); }
+.vibe-widget .legend-pct { font-size: 11px; color: var(--vw-color-text-secondary); min-width: 36px; text-align: right; }
+
+/* ─── Line Chart ─────────────────────────────────────────── */
+.vibe-widget .line-chart-svg-wrap { width: 100%; flex: 1; }
+.vibe-widget .axis-value-text { font-family: var(--vw-font); font-size: 10px; fill: var(--vw-color-text-muted); font-variant-numeric: tabular-nums; }
+.vibe-widget .grid-line { stroke: var(--vw-color-border); stroke-width: 1; }
+.vibe-widget .line-legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; padding: 0 8px; }
+.vibe-widget .line-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--vw-color-text-secondary); cursor: pointer; }
+.vibe-widget .line-legend-swatch { width: 20px; height: 3px; border-radius: 2px; }
+
+/* ─── Annotation band ─────────────────────────────────────── */
+.vibe-widget .anno-band {
+  background: var(--vw-color-bg-subtle);
+  border-top: 1px solid var(--vw-color-border);
+  padding: 8px 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+</style>
+</head>
+<body>
+
+<p class="page-title">Wireframe · Chart Views — Pie/Donut + Line · Base.vn DS V0.2</p>
+
+<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+  <span class="anno">Both widgets share same toolbar/filter pattern as widget-overview.html</span>
+  <span class="anno">Change 1: all tabs use inline SVG icon + label · Change 2: insight bar added · Change 3: data-size classes applied</span>
+</div>
+
+<div class="charts-row">
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--  PIE / DONUT WIDGET  (data-size="lg" full)            -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="vibe-widget" data-size="lg">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <span class="toolbar__title">Revenue by Category</span>
+      <div class="toolbar__divider"></div>
+
+      <!-- Change 1: tabs with SVG icons + labels -->
+      <!-- Table tab -->
+      <div class="tab" title="Table view">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Table view">
+          <title>Table view</title>
+          <rect x="1" y="1" width="6" height="6" rx="1"/>
+          <rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/>
+          <rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
+        <span class="vw-tab-label">Table</span>
+      </div>
+      <!-- Pie tab — active -->
+      <div class="tab active" title="Pie chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Pie chart">
+          <title>Pie chart</title>
+          <path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z" fill="currentColor" opacity="0.25" stroke="none"/>
+          <path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z"/>
+          <circle cx="8" cy="8" r="6.5"/>
+        </svg>
+        <span class="vw-tab-label">Pie</span>
+      </div>
+      <!-- Line tab -->
+      <div class="tab" title="Line chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Line chart">
+          <title>Line chart</title>
+          <polyline points="1,12 4.5,6 8,9 11.5,4 15,6"/>
+          <circle cx="4.5" cy="6" r="1.5" fill="currentColor" stroke="none"/>
+          <circle cx="11.5" cy="4" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="vw-tab-label">Line</span>
+      </div>
+      <!-- Bar tab -->
+      <div class="tab" title="Bar chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Bar chart">
+          <title>Bar chart</title>
+          <rect x="1" y="6" width="3.5" height="9" rx="1"/>
+          <rect x="6.25" y="3" width="3.5" height="12" rx="1"/>
+          <rect x="11.5" y="8" width="3.5" height="7" rx="1"/>
+        </svg>
+        <span class="vw-tab-label">Bar</span>
+      </div>
+
+      <div class="toolbar__spacer"></div>
+
+      <!-- Refresh -->
+      <button class="btn-icon" title="Refresh data">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Refresh">
+          <title>Refresh</title>
+          <path d="M14 8A6 6 0 1 1 10.5 2.5"/>
+          <polyline points="10,1 10.5,2.5 12,2"/>
+        </svg>
+      </button>
+
+      <!-- Axis selector — OPEN state for illustration -->
+      <div class="axis-dropdown">
+        <button class="btn-secondary">
+          <!-- Change 1: axis selector SVG icon -->
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Axis selector">
+            <title>Axis selector</title>
+            <line x1="3" y1="13" x2="3" y2="3"/>
+            <line x1="3" y1="3" x2="5.5" y2="5.5"/>
+            <line x1="3" y1="3" x2="0.5" y2="5.5"/>
+            <line x1="3" y1="13" x2="13" y2="13"/>
+            <line x1="13" y1="13" x2="10.5" y2="10.5"/>
+            <line x1="13" y1="13" x2="10.5" y2="15.5"/>
+          </svg>
+          X: Category · Y: Amount
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,3 5,7 8,3"/></svg>
+        </button>
+        <div class="axis-dropdown-panel">
+          <h4>Axis Configuration</h4>
+          <div class="axis-row">
+            <div class="axis-col">
+              <label>X Axis (Dimension)</label>
+              <div class="axis-chip-list">
+                <div class="axis-chip selected">Category</div>
+                <div class="axis-chip">Region</div>
+                <div class="axis-chip">Merchant</div>
+                <div class="axis-chip">Month</div>
+                <div class="axis-chip">Status</div>
+              </div>
+            </div>
+            <div class="axis-col">
+              <label>Y Axis (Metric)</label>
+              <div class="axis-chip-list">
+                <div class="axis-chip selected">Amount (₫)</div>
+                <div class="axis-chip">Count</div>
+                <div class="axis-chip">Avg. Value</div>
+                <div class="axis-chip">% Share</div>
+              </div>
+            </div>
+          </div>
+          <span class="anno" style="font-size:10px;">Dropdown panel · shadow-md · radius-lg · 280px wide</span>
+        </div>
+      </div>
+
+      <!-- Filter toggle -->
+      <button class="btn-icon" title="Toggle filters">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Filter">
+          <title>Filter</title>
+          <polygon points="1,2 15,2 9,9 9,15 7,15 7,9"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Change 2: Insight Bar -->
+    <div class="vw-insight-bar">
+      <span class="anno" style="margin-right:10px;font-size:10px;">INSIGHT BAR — Change 2 · lg only</span>
+      <span class="vw-insight-chip">
+        <span class="chip-label">Total Revenue</span>
+        <span class="chip-value">₫ 461M</span>
+        <span class="chip-trend up">▲ 9.4%</span>
+      </span>
+      <span class="vw-insight-chip">
+        <span class="chip-label">Top Category</span>
+        <span class="chip-value">Technology</span>
+        <span class="chip-trend neutral">38%</span>
+      </span>
+      <span class="vw-insight-chip">
+        <span class="chip-label">Categories</span>
+        <span class="chip-value">5</span>
+      </span>
+      <div class="vw-insight-spacer"></div>
+      <button class="vw-insight-expand" data-tooltip="View full insights" aria-label="View full insights"
+        onclick="togglePanel('pie-insight-panel', this)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Expand insights">
+          <title>Expand insights</title>
+          <circle cx="6.5" cy="6.5" r="4.5"/>
+          <line x1="10" y1="10" x2="14.5" y2="14.5"/>
+          <line x1="4.5" y1="6.5" x2="8.5" y2="6.5"/>
+          <line x1="6.5" y1="4.5" x2="6.5" y2="8.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Change 2: Full Insight Panel (closed by default) -->
+    <div class="vw-insight-panel" id="pie-insight-panel" style="display:none;">
+      <div class="vw-insight-panel-header">
+        <span class="vw-insight-panel-title">Auto-computed Insights · Revenue by Category</span>
+        <button class="vw-insight-panel-close" onclick="closePanel('pie-insight-panel')" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Close"><title>Close</title><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
+        </button>
+      </div>
+      <div class="vw-insight-cards">
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Total Revenue</span>
+          <span class="vw-insight-card-value">₫ 461M</span>
+          <div class="vw-insight-card-footer">
+            <span class="vw-insight-card-badge up">▲ 9.4%</span>
+            <div class="card-sparkline"><span style="height:8px;background:#22C55E;"></span><span style="height:11px;background:#22C55E;"></span><span style="height:10px;background:#22C55E;"></span><span style="height:14px;background:#22C55E;"></span><span style="height:17px;background:#22C55E;"></span></div>
+          </div>
+        </div>
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Top Category</span>
+          <span class="vw-insight-card-value" style="font-size:15px;">Technology</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge neutral">38% share · ₫175M</span></div>
+        </div>
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Fastest Growing</span>
+          <span class="vw-insight-card-value" style="font-size:15px;">Finance</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge up">▲ 22.1%</span></div>
+        </div>
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Declining Category</span>
+          <span class="vw-insight-card-value" style="font-size:15px;">Transport</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge down">▼ 4.3%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter bar (lg shows full) -->
+    <div class="vw-filter-bar">
+      <span class="filter-bar__label">Filters:</span>
+      <span class="chip chip-date">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Date"><title>Date filter</title><rect x="1" y="2" width="10" height="9" rx="1.5"/><line x1="1" y1="5" x2="11" y2="5"/><line x1="4" y1="1" x2="4" y2="3"/><line x1="8" y1="1" x2="8" y2="3"/></svg>
+        Last 30 days
+        <span class="chip-close-svg"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+      </span>
+      <span class="chip chip-dim">
+        Region: APAC
+        <span class="chip-close-svg"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+      </span>
+      <div class="filter-bar__spacer"></div>
+      <button class="filter-clear">Clear all</button>
+    </div>
+
+    <!-- Chart area: Donut -->
+    <div class="chart-area">
+      <div class="chart-subtitle">Last 30 days · APAC region · All categories</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="200" height="200" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#F1F3F5" stroke-width="28"/>
+          <!-- Technology 38% -->
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#3B82F6" stroke-width="28"
+            stroke-dasharray="191 311.65" stroke-dashoffset="0"/>
+          <!-- Finance 25% -->
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#8B5CF6" stroke-width="28"
+            stroke-dasharray="125.66 376.99" stroke-dashoffset="-191"/>
+          <!-- Grocery 18% -->
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#22C55E" stroke-width="28"
+            stroke-dasharray="90.48 412.17" stroke-dashoffset="-316.66"/>
+          <!-- Transport 12% -->
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#F59E0B" stroke-width="28"
+            stroke-dasharray="60.32 442.33" stroke-dashoffset="-407.14"/>
+          <!-- Other 7% -->
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#ADB5BD" stroke-width="28"
+            stroke-dasharray="35.19 467.46" stroke-dashoffset="-467.46"/>
+        </svg>
+        <div class="donut-center">
+          <div class="donut-center-value">₫ 461M</div>
+          <div class="donut-center-label">Total Revenue</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#3B82F6"></div><span class="legend-label">Technology</span><span class="legend-amount">₫ 175.2M</span><span class="legend-pct">38%</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8B5CF6"></div><span class="legend-label">Finance</span><span class="legend-amount">₫ 115.3M</span><span class="legend-pct">25%</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#22C55E"></div><span class="legend-label">Grocery</span><span class="legend-amount">₫ 83.0M</span><span class="legend-pct">18%</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F59E0B"></div><span class="legend-label">Transport</span><span class="legend-amount">₫ 55.3M</span><span class="legend-pct">12%</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ADB5BD"></div><span class="legend-label">Other</span><span class="legend-amount">₫ 32.3M</span><span class="legend-pct">7%</span></div>
+      </div>
+    </div>
+
+    <div class="anno-band">
+      <span class="anno">Donut: hole ratio 0.60 · center shows total · segment hover = scale + brighten</span>
+      <span class="anno">Legend: 12px · click to toggle series · row hover bg-subtle</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--  LINE CHART WIDGET  (data-size="lg" full)             -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="vibe-widget" data-size="lg">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <span class="toolbar__title">Weekly Revenue Trend</span>
+      <div class="toolbar__divider"></div>
+
+      <!-- Change 1: tabs with SVG icons + labels -->
+      <div class="tab" title="Table view">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Table view"><title>Table view</title><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        <span class="vw-tab-label">Table</span>
+      </div>
+      <div class="tab" title="Pie chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Pie chart"><title>Pie chart</title><path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z" fill="currentColor" opacity="0.25" stroke="none"/><path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z"/><circle cx="8" cy="8" r="6.5"/></svg>
+        <span class="vw-tab-label">Pie</span>
+      </div>
+      <!-- Line — active -->
+      <div class="tab active" title="Line chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Line chart"><title>Line chart</title><polyline points="1,12 4.5,6 8,9 11.5,4 15,6"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="11.5" cy="4" r="1.5" fill="currentColor" stroke="none"/></svg>
+        <span class="vw-tab-label">Line</span>
+      </div>
+      <div class="tab" title="Bar chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Bar chart"><title>Bar chart</title><rect x="1" y="6" width="3.5" height="9" rx="1"/><rect x="6.25" y="3" width="3.5" height="12" rx="1"/><rect x="11.5" y="8" width="3.5" height="7" rx="1"/></svg>
+        <span class="vw-tab-label">Bar</span>
+      </div>
+
+      <div class="toolbar__spacer"></div>
+
+      <!-- Refresh -->
+      <button class="btn-icon" title="Refresh">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Refresh"><title>Refresh</title><path d="M14 8A6 6 0 1 1 10.5 2.5"/><polyline points="10,1 10.5,2.5 12,2"/></svg>
+      </button>
+
+      <!-- Axis selector (closed state) -->
+      <button class="btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Axis selector"><title>Axis selector</title><line x1="3" y1="13" x2="3" y2="3"/><line x1="3" y1="3" x2="5.5" y2="5.5"/><line x1="3" y1="3" x2="0.5" y2="5.5"/><line x1="3" y1="13" x2="13" y2="13"/><line x1="13" y1="13" x2="10.5" y2="10.5"/><line x1="13" y1="13" x2="10.5" y2="15.5"/></svg>
+        X: Week · Y: Amount
+        <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,3 5,7 8,3"/></svg>
+      </button>
+
+      <!-- Export -->
+      <button class="btn-icon" title="Export data">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Export"><title>Export</title><path d="M8 1v8"/><polyline points="5,6 8,9 11,6"/><path d="M2 13h12"/></svg>
+      </button>
+    </div>
+
+    <!-- Change 2: Insight Bar -->
+    <div class="vw-insight-bar">
+      <span class="anno" style="margin-right:10px;font-size:10px;">INSIGHT BAR — Change 2 · lg only</span>
+      <span class="vw-insight-chip">
+        <span class="chip-label">4-Week Total</span>
+        <span class="chip-value">₫ 1.84B</span>
+        <span class="chip-trend up">▲ 14.2%</span>
+      </span>
+      <span class="vw-insight-chip">
+        <span class="chip-label">Peak Week</span>
+        <span class="chip-value">W13</span>
+      </span>
+      <span class="vw-insight-chip">
+        <span class="chip-label">Best Series</span>
+        <span class="chip-value">Technology</span>
+      </span>
+      <div class="vw-insight-spacer"></div>
+      <button class="vw-insight-expand" data-tooltip="View full insights" aria-label="View full insights"
+        onclick="togglePanel('line-insight-panel', this)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Expand insights"><title>Expand insights</title><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14.5" y2="14.5"/><line x1="4.5" y1="6.5" x2="8.5" y2="6.5"/><line x1="6.5" y1="4.5" x2="6.5" y2="8.5"/></svg>
+      </button>
+    </div>
+
+    <!-- Change 2: Full Insight Panel (closed by default) -->
+    <div class="vw-insight-panel" id="line-insight-panel" style="display:none;">
+      <div class="vw-insight-panel-header">
+        <span class="vw-insight-panel-title">Auto-computed Insights · Weekly Trend</span>
+        <button class="vw-insight-panel-close" onclick="closePanel('line-insight-panel')" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Close"><title>Close</title><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
+        </button>
+      </div>
+      <div class="vw-insight-cards">
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">4-Week Revenue Total</span>
+          <span class="vw-insight-card-value">₫ 1.84B</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge up">▲ 14.2%</span><div class="card-sparkline"><span style="height:8px;background:#3B82F6;"></span><span style="height:12px;background:#3B82F6;"></span><span style="height:10px;background:#3B82F6;"></span><span style="height:15px;background:#3B82F6;"></span><span style="height:18px;background:#3B82F6;"></span></div></div>
+        </div>
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Best Week (Peak)</span>
+          <span class="vw-insight-card-value" style="font-size:15px;">W13 · ₫520M</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge up">▲ 7.3% vs W12</span></div>
+        </div>
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Top Series</span>
+          <span class="vw-insight-card-value" style="font-size:15px;">Technology</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge neutral">₫148M avg/week</span></div>
+        </div>
+        <div class="vw-insight-card">
+          <span class="vw-insight-card-label">Partial Data</span>
+          <span class="vw-insight-card-value" style="font-size:15px;">Transport</span>
+          <div class="vw-insight-card-footer"><span class="vw-insight-card-badge down">Incomplete W13</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="vw-filter-bar">
+      <span class="filter-bar__label">Filters:</span>
+      <span class="chip chip-date">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Date"><title>Date filter</title><rect x="1" y="2" width="10" height="9" rx="1.5"/><line x1="1" y1="5" x2="11" y2="5"/><line x1="4" y1="1" x2="4" y2="3"/><line x1="8" y1="1" x2="8" y2="3"/></svg>
+        W10 – W13
+        <span class="chip-close-svg"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+      </span>
+      <span class="chip chip-dim">
+        Region: APAC
+        <span class="chip-close-svg"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+      </span>
+      <div class="filter-bar__spacer"></div>
+      <button class="filter-clear">Clear all</button>
+    </div>
+
+    <!-- Chart area: Line -->
+    <div class="chart-area" style="padding:16px 16px 8px;">
+      <div class="chart-subtitle">4 weeks · APAC · 4 category series</div>
+
+      <div class="line-chart-svg-wrap">
+        <svg width="100%" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid meet">
+          <!-- Grid lines -->
+          <line class="grid-line" x1="48" y1="20" x2="470" y2="20"/>
+          <line class="grid-line" x1="48" y1="60" x2="470" y2="60"/>
+          <line class="grid-line" x1="48" y1="100" x2="470" y2="100"/>
+          <line class="grid-line" x1="48" y1="140" x2="470" y2="140"/>
+          <line class="grid-line" x1="48" y1="180" x2="470" y2="180"/>
+          <!-- Y-axis labels -->
+          <text class="axis-value-text" x="44" y="23" text-anchor="end">200M</text>
+          <text class="axis-value-text" x="44" y="63" text-anchor="end">160M</text>
+          <text class="axis-value-text" x="44" y="103" text-anchor="end">120M</text>
+          <text class="axis-value-text" x="44" y="143" text-anchor="end">80M</text>
+          <text class="axis-value-text" x="44" y="183" text-anchor="end">40M</text>
+          <!-- X-axis labels -->
+          <text class="axis-value-text" x="120" y="200" text-anchor="middle">W10</text>
+          <text class="axis-value-text" x="226" y="200" text-anchor="middle">W11</text>
+          <text class="axis-value-text" x="332" y="200" text-anchor="middle">W12</text>
+          <text class="axis-value-text" x="438" y="200" text-anchor="middle">W13</text>
+          <!-- Tick lines -->
+          <line class="grid-line" x1="120" y1="180" x2="120" y2="184"/>
+          <line class="grid-line" x1="226" y1="180" x2="226" y2="184"/>
+          <line class="grid-line" x1="332" y1="180" x2="332" y2="184"/>
+          <line class="grid-line" x1="438" y1="180" x2="438" y2="184"/>
+          <!-- Gradient defs -->
+          <defs>
+            <linearGradient id="grad1cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B82F6" stop-opacity="0.18"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/></linearGradient>
+            <linearGradient id="grad2cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.14"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient>
+            <linearGradient id="grad3cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22C55E" stop-opacity="0.14"/><stop offset="100%" stop-color="#22C55E" stop-opacity="0"/></linearGradient>
+            <linearGradient id="grad4cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.14"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></linearGradient>
+          </defs>
+          <!-- Fill areas -->
+          <path fill="url(#grad1cv)" d="M120,76 C173,66 173,56 226,56 C279,56 279,62 332,62 C385,62 385,40 438,40 L438,180 L120,180 Z"/>
+          <path fill="url(#grad2cv)" d="M120,110 C173,100 173,95 226,88 C279,81 279,90 332,85 C385,80 385,75 438,70 L438,180 L120,180 Z"/>
+          <path fill="url(#grad3cv)" d="M120,130 C173,125 173,120 226,118 C279,116 279,115 332,108 C385,101 385,98 438,95 L438,180 L120,180 Z"/>
+          <path fill="url(#grad4cv)" d="M120,150 C173,148 173,145 226,142 C279,139 279,138 332,136 C385,134 385,132 438,130 L438,180 L120,180 Z"/>
+          <!-- Series 1: Technology -->
+          <polyline fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="120,76 226,56 332,62 438,40"/>
+          <circle cx="120" cy="76" r="4" stroke="#3B82F6" stroke-width="2" fill="white"/>
+          <circle cx="226" cy="56" r="4" stroke="#3B82F6" stroke-width="2" fill="white"/>
+          <circle cx="332" cy="62" r="4" stroke="#3B82F6" stroke-width="2" fill="white"/>
+          <circle cx="438" cy="40" r="4" stroke="#3B82F6" stroke-width="2" fill="white"/>
+          <!-- Series 2: Finance -->
+          <polyline fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="120,110 226,88 332,85 438,70"/>
+          <circle cx="120" cy="110" r="3.5" stroke="#8B5CF6" stroke-width="2" fill="white"/>
+          <circle cx="226" cy="88" r="3.5" stroke="#8B5CF6" stroke-width="2" fill="white"/>
+          <circle cx="332" cy="85" r="3.5" stroke="#8B5CF6" stroke-width="2" fill="white"/>
+          <circle cx="438" cy="70" r="3.5" stroke="#8B5CF6" stroke-width="2" fill="white"/>
+          <!-- Series 3: Grocery -->
+          <polyline fill="none" stroke="#22C55E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="120,130 226,118 332,108 438,95"/>
+          <circle cx="120" cy="130" r="3.5" stroke="#22C55E" stroke-width="2" fill="white"/>
+          <circle cx="226" cy="118" r="3.5" stroke="#22C55E" stroke-width="2" fill="white"/>
+          <circle cx="332" cy="108" r="3.5" stroke="#22C55E" stroke-width="2" fill="white"/>
+          <circle cx="438" cy="95" r="3.5" stroke="#22C55E" stroke-width="2" fill="white"/>
+          <!-- Series 4: Transport (dashed = partial) -->
+          <polyline fill="none" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3" points="120,150 226,142 332,136 438,130"/>
+          <circle cx="120" cy="150" r="3.5" stroke="#F59E0B" stroke-width="2" fill="white"/>
+          <circle cx="226" cy="142" r="3.5" stroke="#F59E0B" stroke-width="2" fill="white"/>
+          <circle cx="332" cy="136" r="3.5" stroke="#F59E0B" stroke-width="2" fill="white"/>
+          <circle cx="438" cy="130" r="3.5" stroke="#F59E0B" stroke-width="2" fill="white"/>
+          <!-- Crosshair + tooltip at W12 -->
+          <line x1="332" y1="20" x2="332" y2="180" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+          <rect x="260" y="28" width="136" height="76" rx="6" fill="white" stroke="#E9ECEF" stroke-width="1"/>
+          <rect x="261" y="30" width="136" height="76" rx="6" fill="none" stroke="rgba(0,0,0,0.06)" stroke-width="2"/>
+          <text x="268" y="45" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#868E96">W12 · Mar 10–16</text>
+          <text x="268" y="60" font-family="Inter,sans-serif" font-size="10" fill="#3B82F6">● Technology   ₫148M</text>
+          <text x="268" y="74" font-family="Inter,sans-serif" font-size="10" fill="#8B5CF6">● Finance        ₫85M</text>
+          <text x="268" y="88" font-family="Inter,sans-serif" font-size="10" fill="#22C55E">● Grocery        ₫60M</text>
+          <text x="268" y="97" font-family="Inter,sans-serif" font-size="9" fill="#ADB5BD">  Transport — partial</text>
+        </svg>
+      </div>
+
+      <div class="line-legend">
+        <div class="line-legend-item"><div class="line-legend-swatch" style="background:#3B82F6"></div>Technology</div>
+        <div class="line-legend-item"><div class="line-legend-swatch" style="background:#8B5CF6"></div>Finance</div>
+        <div class="line-legend-item"><div class="line-legend-swatch" style="background:#22C55E"></div>Grocery</div>
+        <div class="line-legend-item"><div class="line-legend-swatch" style="background:repeating-linear-gradient(90deg,#F59E0B 0,#F59E0B 5px,transparent 5px,transparent 8px)"></div>Transport (dashed = partial)</div>
+      </div>
+    </div>
+
+    <div class="anno-band">
+      <span class="anno">Line: 2.5px primary stroke · 4px dots white-fill · gradient area 14-18% opacity</span>
+      <span class="anno">Tooltip: white bg · 1px #E9ECEF border · radius 6px · Inter 10px · NO dark bg</span>
+      <span class="anno">Grid: #E9ECEF · Y labels 10px #ADB5BD · axis-value-text class</span>
+    </div>
+  </div>
+
+</div><!-- /charts-row -->
+
+<!-- ── ANNOTATION LEGEND ──────────────────────────────── -->
+<div style="margin-top:24px;padding:16px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-lg);max-width:1100px;margin-left:auto;margin-right:auto;">
+  <div class="anno-section">Annotation Legend — Chart Views (Changes 1, 2, 3 Applied)</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Tabs (Change 1)</strong><br>
+      All 4 view tabs: 16×16 inline SVG + .vw-tab-label · aria-label + &lt;title&gt; · currentColor · hidden via [data-size="sm"] CSS
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Toolbar Icons (Change 1)</strong><br>
+      Axis selector: XY-arrow SVG · Refresh: circular arrows · Export: download-arrow · Filter: funnel polygon
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Insight Bar (Change 2)</strong><br>
+      .vw-insight-bar · 3 KPI chips · expand magnifier btn · hidden in sm+md · click expands panel below
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Insight Panel (Change 2)</strong><br>
+      2-col card grid · metric + big number + trend badge + CSS sparkline · close X SVG · border-bottom separates from chart
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Size Classes (Change 3)</strong><br>
+      .vibe-widget[data-size="lg"] shown · sm hides filter+insight+tab labels · md hides insight only
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Close Icons (Change 1)</strong><br>
+      Chip close: inline X SVG 10×10 · Panel close: X SVG 12×12 · all with aria-label + &lt;title&gt; for accessibility
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePanel(id, btn) {
+  var panel = document.getElementById(id);
+  var isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+}
+function closePanel(id) {
+  document.getElementById(id).style.display = 'none';
+}
+</script>
+
+</body>
+</html>

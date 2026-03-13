@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Widget Library — Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-styles.css">
+<link rel="stylesheet" href="../src/styles/vibe-widget.css">
+</head>
+<body>
+
+<!-- ── Nav ──────────────────────────────────────────────────────── -->
+<nav class="doc-nav" aria-label="Documentation navigation">
+  <a class="doc-nav-logo" href="index.html">Vibe Widget</a>
+  <div class="doc-nav-links">
+    <a href="#overview" class="active">Overview</a>
+    <a href="#getting-started">Getting Started</a>
+    <a href="#api-reference">API Reference</a>
+    <a href="#examples">Examples</a>
+  </div>
+  <a class="doc-nav-cta" href="playground.html">Playground →</a>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────── -->
+<div class="hero">
+  <h1>Vibe Widget Library</h1>
+  <p>jQuery transactional data widget — table, pie, bar &amp; line charts in one component</p>
+  <a class="hero-btn" href="playground.html">Try the CSV Playground →</a>
+</div>
+
+<main>
+
+<!-- ── Overview ──────────────────────────────────────────────────── -->
+<section id="overview" class="doc-section">
+  <h2>Overview</h2>
+  <p>A self-contained jQuery plugin that transforms raw transaction arrays into interactive data visualisations with filtering, drill-down, and a detail modal — no build step required.</p>
+  <ul class="feature-list">
+    <li>Table view with drill-down</li>
+    <li>Pie / donut chart</li>
+    <li>Line chart</li>
+    <li>Bar chart</li>
+    <li>Time-range filters</li>
+    <li>Transaction detail modal</li>
+    <li>SM / MD / LG sizes</li>
+    <li>CSV playground</li>
+  </ul>
+  <h3>Dependencies</h3>
+  <div class="code-block-wrap">
+    <pre><code>&lt;script src="https://code.jquery.com/jquery-3.7.1.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"&gt;&lt;/script&gt;
+&lt;script src="vibe-widget.js"&gt;&lt;/script&gt;</code></pre>
+    <button class="copy-btn">Copy</button>
+  </div>
+</section>
+
+<!-- ── Getting Started ────────────────────────────────────────────── -->
+<section id="getting-started" class="doc-section">
+  <h2>Getting Started</h2>
+  <p>Pass a <code>dataset</code> array plus axis and view options. The plugin handles the rest.</p>
+
+  <div class="code-tabs" role="tablist" aria-label="View type examples">
+    <button class="code-tab active" role="tab" data-tab="tab-table">Table</button>
+    <button class="code-tab" role="tab" data-tab="tab-pie">Pie</button>
+    <button class="code-tab" role="tab" data-tab="tab-line">Line</button>
+    <button class="code-tab" role="tab" data-tab="tab-bar">Bar</button>
+  </div>
+
+  <div id="tab-table" class="code-panel active">
+    <div class="code-block-wrap">
+      <pre><code>$('#my-widget').dataWidget({
+  dataset: transactions,   // Array of row objects
+  xAxis:   'category',     // Group-by dimension
+  yAxis:   'amount',       // Numeric measure
+  view:    'table',
+  size:    'lg',
+  title:   'Revenue Overview'
+});</code></pre>
+      <button class="copy-btn">Copy</button>
+    </div>
+  </div>
+  <div id="tab-pie" class="code-panel">
+    <div class="code-block-wrap">
+      <pre><code>$('#my-widget').dataWidget({
+  dataset: transactions,
+  xAxis:   'category',
+  yAxis:   'amount',
+  view:    'pie',
+  size:    'md',
+  title:   'Revenue by Category'
+});</code></pre>
+      <button class="copy-btn">Copy</button>
+    </div>
+  </div>
+  <div id="tab-line" class="code-panel">
+    <div class="code-block-wrap">
+      <pre><code>$('#my-widget').dataWidget({
+  dataset: transactions,
+  xAxis:   'date',         // Date column for time series
+  yAxis:   'amount',
+  view:    'line',
+  size:    'sm',
+  title:   'Transaction Trend'
+});</code></pre>
+      <button class="copy-btn">Copy</button>
+    </div>
+  </div>
+  <div id="tab-bar" class="code-panel">
+    <div class="code-block-wrap">
+      <pre><code>$('#my-widget').dataWidget({
+  dataset: transactions,
+  xAxis:   'region',
+  yAxis:   'amount',
+  view:    'bar',
+  size:    'md',
+  title:   'Revenue by Region',
+  filters: { timeRange: { preset: '30d' } }
+});</code></pre>
+      <button class="copy-btn">Copy</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── API Reference ──────────────────────────────────────────────── -->
+<section id="api-reference" class="doc-section">
+  <h2>API Reference</h2>
+
+  <h3>Options</h3>
+  <table class="api-table" aria-label="Widget options">
+    <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>dataset</code></td><td>Array</td><td><code>[]</code></td><td>Array of plain objects, one per transaction row.</td></tr>
+      <tr><td><code>endpoint</code></td><td>String</td><td><code>null</code></td><td>URL to fetch JSON data from (alternative to <code>dataset</code>).</td></tr>
+      <tr><td><code>xAxis</code></td><td>String</td><td><code>null</code></td><td>Column name to group/aggregate on (dimension).</td></tr>
+      <tr><td><code>yAxis</code></td><td>String</td><td><code>null</code></td><td>Column name to sum/measure (must be numeric).</td></tr>
+      <tr><td><code>view</code></td><td>String</td><td><code>'table'</code></td><td>Chart type: <code>table</code>, <code>pie</code>, <code>line</code>, or <code>bar</code>.</td></tr>
+      <tr><td><code>size</code></td><td>String</td><td><code>'md'</code></td><td>Widget size: <code>sm</code>, <code>md</code>, or <code>lg</code>.</td></tr>
+      <tr><td><code>title</code></td><td>String</td><td><code>''</code></td><td>Heading displayed inside the widget header.</td></tr>
+      <tr><td><code>filters</code></td><td>Object</td><td><code>{}</code></td><td>Initial filter state, e.g. <code>{ timeRange: { preset: '30d' } }</code>.</td></tr>
+      <tr><td><code>onViewChanged</code></td><td>Function</td><td><code>null</code></td><td>Callback fired when the user switches view type.</td></tr>
+      <tr><td><code>onDataUpdate</code></td><td>Function</td><td><code>null</code></td><td>Callback fired after data is processed.</td></tr>
+      <tr><td><code>onDrillDown</code></td><td>Function</td><td><code>null</code></td><td>Callback fired when the user drills into a row group.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Methods</h3>
+  <table class="api-table" aria-label="Widget methods">
+    <thead><tr><th>Call</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>$el.dataWidget('option', 'size', 'lg')</code></td><td>Update any option after init. Triggers re-render.</td></tr>
+      <tr><td><code>$el.dataWidget('option', 'dataset', rows)</code></td><td>Replace the dataset and re-render.</td></tr>
+      <tr><td><code>$el.dataWidget('destroy')</code></td><td>Tear down the widget and release all resources.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Events</h3>
+  <table class="api-table" aria-label="Widget events">
+    <thead><tr><th>Event</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td><code>vibewidgetviewchange</code></td><td>Dispatched on the element when the view type changes.</td></tr>
+      <tr><td><code>vibewidgetdrilldown</code></td><td>Dispatched when the user drills into a grouped row.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ── Live Examples ──────────────────────────────────────────────── -->
+<section id="examples" class="doc-section">
+  <h2>Live Examples</h2>
+
+  <!-- Full-width table -->
+  <div class="demo-section">
+    <div class="demo-label">Table View — Large (all features)</div>
+    <div class="size-toggle" data-target="#widget-table">
+      <button class="size-btn" data-size="sm">SM</button>
+      <button class="size-btn" data-size="md">MD</button>
+      <button class="size-btn active" data-size="lg">LG</button>
+    </div>
+    <div id="widget-table"></div>
+  </div>
+
+  <!-- Two-column charts -->
+  <div class="widgets-grid">
+    <div>
+      <div class="demo-label">Pie / Donut Chart — Medium</div>
+      <div class="size-toggle" data-target="#widget-pie">
+        <button class="size-btn" data-size="sm">SM</button>
+        <button class="size-btn active" data-size="md">MD</button>
+        <button class="size-btn" data-size="lg">LG</button>
+      </div>
+      <div id="widget-pie"></div>
+    </div>
+    <div>
+      <div class="demo-label">Bar Chart — Medium · 30-day filter</div>
+      <div class="size-toggle" data-target="#widget-bar">
+        <button class="size-btn" data-size="sm">SM</button>
+        <button class="size-btn active" data-size="md">MD</button>
+        <button class="size-btn" data-size="lg">LG</button>
+      </div>
+      <div id="widget-bar"></div>
+    </div>
+  </div>
+
+  <!-- Line chart -->
+  <div class="demo-section">
+    <div class="demo-label">Line Chart — Small (compact)</div>
+    <div id="widget-line" style="max-width:480px"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Vibe Widget Library v1.0.0 · jQuery + Chart.js 4.x ·
+  <a href="playground.html">Open CSV Playground →</a>
+</footer>
+
+<!-- ── CDN Dependencies ────────────────────────────────────────── -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- ── Widget Source Files ────────────────────────────────────── -->
+<script src="../src/core/data-processor.js"></script>
+<script src="../src/core/filter-manager.js"></script>
+<script src="../src/core/widget-base.js"></script>
+<script src="../src/views/view-table.js"></script>
+<script src="../src/views/view-pie-chart.js"></script>
+<script src="../src/views/view-line-chart.js"></script>
+<script src="../src/views/view-bar-chart.js"></script>
+<script src="../src/ui/axis-selector.js"></script>
+<script src="../src/ui/filter-panel.js"></script>
+<script src="../src/ui/drill-breadcrumb.js"></script>
+<script src="../src/ui/transaction-modal.js"></script>
+<script src="../src/ui/insight-bar.js"></script>
+<script src="../src/vibe-widget.js"></script>
+
+<script src="demo-mock-data.js"></script>
+<script>
+
+$(function() {
+  $('#widget-table').dataWidget({ dataset:mockData, xAxis:'category', yAxis:'amount', view:'table', size:'lg', title:'Revenue Overview' });
+  $('#widget-pie').dataWidget({   dataset:mockData, xAxis:'category', yAxis:'amount', view:'pie',   size:'md', title:'Revenue by Category' });
+  $('#widget-line').dataWidget({  dataset:mockData, xAxis:'date',     yAxis:'amount', view:'line',  size:'sm', title:'Transaction Trend' });
+  $('#widget-bar').dataWidget({   dataset:mockData, xAxis:'region',   yAxis:'amount', view:'bar',   size:'md', title:'Revenue by Region', filters:{timeRange:{preset:'30d'}} });
+
+  // ── Size toggle buttons ──────────────────────────────────────
+  $(document).on('click', '.size-toggle .size-btn', function() {
+    var $wrap = $(this).closest('.size-toggle');
+    var target = $wrap.data('target');
+    var size = $(this).data('size');
+    $wrap.find('.size-btn').removeClass('active');
+    $(this).addClass('active');
+    $(target).dataWidget('option', 'size', size);
+  });
+
+  // ── Code tabs ────────────────────────────────────────────────
+  $(document).on('click', '.code-tab', function() {
+    var tabId = $(this).data('tab');
+    $(this).closest('section').find('.code-tab').removeClass('active');
+    $(this).closest('section').find('.code-panel').removeClass('active');
+    $(this).addClass('active');
+    $('#' + tabId).addClass('active');
+  });
+
+  // ── Copy to clipboard ────────────────────────────────────────
+  document.querySelectorAll('.copy-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var code = this.closest('.code-block-wrap').querySelector('code').textContent;
+      var b = btn;
+      function showCopied() { b.textContent = 'Copied!'; setTimeout(function() { b.textContent = 'Copy'; }, 1500); }
+      function fallback() { try { var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch(e){} showCopied(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(showCopied).catch(fallback); } else { fallback(); }
+    });
+  });
+
+  // ── Nav active state on scroll ───────────────────────────────
+  var sections = document.querySelectorAll('section[id]');
+  var navLinks = document.querySelectorAll('.doc-nav-links a');
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        navLinks.forEach(function(a) { a.classList.remove('active'); });
+        var link = document.querySelector('.doc-nav-links a[href="#' + entry.target.id + '"]');
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(function(s) { observer.observe(s); });
+});
+</script>
+</body>
+</html>

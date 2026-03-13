@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Widget — Overview (Table View) · Base.vn DS V0.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── Wireframe preview page shell (wireframe-only, not production) ── */
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: #f4f4f4;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+/* ─── Vibe Widget Design Tokens (scoped) ───────────────────── */
+.vibe-widget {
+  /* === Project Brand Colors (from CSS/config.css) === */
+  --vw-blue: #1974d8;
+  --vw-red: #D96C6C;
+  --vw-green: #17C286;
+  --vw-orange: #ED6334;
+  --vw-yellow: #FFD000;
+  --vw-success: #2cb30b;
+  --vw-error: #c34343;
+  --vw-key: #F56433;
+  --vw-highlight: #FCD32D;
+  --vw-warning: #FF9800;
+
+  /* Status colors */
+  --vw-status-0: #bbb;
+  --vw-status-1: #f24a37;
+  --vw-status-2: #f9c134;
+  --vw-status-3: #bce222;
+  --vw-status-4: #6de21f;
+  --vw-status-5: #24d82d;
+  --vw-status-6: #0fc118;
+
+  /* Background scale */
+  --vw-bg1: #fafafa;
+  --vw-bg2: #f8f8f8;
+  --vw-bg3: #f4f4f4;
+  --vw-bg4: #eeeeee;
+
+  /* Text */
+  --vw-dark: #444444;
+  --vw-sub: #999999;
+  --vw-gray: #eeeeee;
+  --vw-xgray: #aaaaaa;
+
+  /* === Semantic Tokens === */
+  --vw-color-primary: var(--vw-blue);
+  --vw-color-primary-hover: #1560b8;
+  --vw-color-text: var(--vw-dark);
+  --vw-color-text-secondary: var(--vw-sub);
+  --vw-color-text-muted: var(--vw-xgray);
+  --vw-color-border: var(--vw-bg4);
+  --vw-color-border-strong: #dddddd;
+  --vw-color-bg: #ffffff;
+  --vw-color-bg-subtle: var(--vw-bg1);
+  --vw-color-bg-muted: var(--vw-bg3);
+  --vw-color-success: var(--vw-success);
+  --vw-color-error: var(--vw-error);
+  --vw-color-warning: var(--vw-warning);
+  --vw-color-key: var(--vw-key);
+  --vw-color-highlight: var(--vw-highlight);
+
+  /* === Layout Tokens === */
+  --vw-radius-sm: 4px;
+  --vw-radius-md: 6px;
+  --vw-radius-lg: 8px;
+  --vw-radius-xl: 12px;
+  --vw-radius-full: 9999px;
+  --vw-shadow-sm: 0 1px 3px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.06);
+  --vw-shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --vw-shadow-lg: 0 10px 15px rgba(0,0,0,0.10), 0 4px 6px rgba(0,0,0,0.05);
+  --vw-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vw-transition: 200ms ease;
+
+  /* === Container base === */
+  font-family: var(--vw-font);
+  font-size: 14px;
+  color: var(--vw-color-text);
+  box-sizing: border-box;
+}
+.vibe-widget *, .vibe-widget *::before, .vibe-widget *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ─── Component Styles ──────────────────────────────────────── */
+/* ─── Base.vn Design System V0.2 Tokens ─────────────────── */
+
+
+/* ─── Reset & Base ───────────────────────────────────────── */
+
+
+
+/* ─── Annotation helpers ─────────────────────────────────── */
+.vibe-widget .anno {
+  font-size: 11px;
+  font-weight: 500;
+  color: #9B59B6;
+  background: #F3E8FF;
+  border: 1px dashed #C084FC;
+  border-radius: 3px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.vibe-widget .anno-section {
+  font-size: 10px;
+  color: #9B59B6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.vibe-widget .page-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+/* ─── Widget Container ───────────────────────────────────── */
+/* Change 3: vibe-widget base class + data-size variants */
+.vibe-widget {
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-lg);
+  box-shadow: var(--vw-shadow-sm);
+  overflow: hidden;
+  margin: 0 auto;
+}
+/* sm: 320px min, hide filter bar + insight bar + tab labels */
+.vibe-widget[data-size="sm"] { min-width: 320px; max-width: 480px; }
+.vibe-widget[data-size="sm"] .vw-filter-bar { display: none; }
+.vibe-widget[data-size="sm"] .vw-tab-label { display: none; }
+.vibe-widget[data-size="sm"] .vw-insight-bar { display: none; }
+/* md: 480px min, hide insight bar, short filter */
+.vibe-widget[data-size="md"] { min-width: 480px; max-width: 720px; }
+.vibe-widget[data-size="md"] .vw-insight-bar { display: none; }
+/* lg: 720px min, show everything */
+.vibe-widget[data-size="lg"] { min-width: 720px; max-width: 960px; }
+/* default (no data-size) mirrors lg for full wireframe */
+.vibe-widget:not([data-size]) { max-width: 960px; }
+
+/* ─── Toolbar ────────────────────────────────────────────── */
+.vibe-widget .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+}
+.vibe-widget .toolbar__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vw-color-text);
+  margin-right: 4px;
+}
+.vibe-widget .toolbar__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--vw-color-border);
+  margin: 0 4px;
+}
+.vibe-widget .tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid transparent;
+}
+/* Change 1: tab with icon+label — icon always visible, label hidden in sm */
+.vibe-widget .tab {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 150ms ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.vibe-widget .tab.active {
+  color: var(--vw-color-primary);
+  border-bottom-color: var(--vw-color-primary);
+}
+.vibe-widget .vw-tab-label { /* toggled off in sm via data-size rule */ }
+.vibe-widget .toolbar__spacer { flex: 1; }
+.vibe-widget .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--vw-font);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--vw-radius-md);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+  white-space: nowrap;
+}
+.vibe-widget .btn-secondary {
+  padding: 6px 12px;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text);
+}
+.vibe-widget .btn-secondary:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .btn-icon {
+  padding: 6px 8px;
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  color: var(--vw-color-text-secondary);
+}
+
+/* ─── Change 2: Insight Bar ──────────────────────────────── */
+.vibe-widget .vw-insight-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 8px 16px;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.vibe-widget .vw-insight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--vw-color-text);
+  white-space: nowrap;
+  padding: 2px 0;
+}
+.vibe-widget .vw-insight-chip .chip-label {
+  color: var(--vw-color-text-secondary);
+  font-weight: 400;
+}
+.vibe-widget .vw-insight-chip .chip-value {
+  font-weight: 600;
+}
+.vibe-widget .vw-insight-chip .chip-trend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 100px;
+}
+.vibe-widget .chip-trend.up { background: #DCFCE7; color: #15803D; }
+.vibe-widget .chip-trend.down { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .vw-insight-spacer { flex: 1; }
+.vibe-widget .vw-insight-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  transition: background 120ms;
+  position: relative;
+}
+.vibe-widget .vw-insight-expand:hover { background: var(--vw-color-bg-subtle); }
+/* tooltip on expand button */
+.vibe-widget .vw-insight-expand::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: var(--vw-color-text);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: var(--vw-radius-sm);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.vibe-widget .vw-insight-expand:hover::after { opacity: 1; }
+
+/* Change 2: Full Insight Panel (open state in widget-overview) */
+.vibe-widget .vw-insight-panel {
+  background: var(--vw-color-bg);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-lg);
+  box-shadow: var(--vw-shadow-md);
+  padding: 16px;
+  margin: 0;
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.vibe-widget .vw-insight-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.vibe-widget .vw-insight-panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vibe-widget .vw-insight-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--vw-radius-sm);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 120ms;
+}
+.vibe-widget .vw-insight-panel-close:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget .vw-insight-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.vibe-widget .vw-insight-card {
+  background: var(--vw-color-bg-subtle);
+  border: 1px solid var(--vw-color-border);
+  border-radius: var(--vw-radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vibe-widget .vw-insight-card-label {
+  font-size: 11px;
+  color: var(--vw-color-text-secondary);
+  font-weight: 500;
+}
+.vibe-widget .vw-insight-card-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--vw-color-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.vibe-widget .vw-insight-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.vibe-widget .vw-insight-card-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 100px;
+}
+.vibe-widget .vw-insight-card-badge.up { background: #DCFCE7; color: #15803D; }
+.vibe-widget .vw-insight-card-badge.down { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .vw-insight-card-badge.neutral { background: var(--vw-color-bg-muted); color: var(--vw-color-text-secondary); }
+/* CSS-only micro sparkline inside card */
+.vibe-widget .card-sparkline {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+  margin-left: auto;
+}
+.vibe-widget .card-sparkline span {
+  display: inline-block;
+  width: 4px;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+/* ─── Filter Bar ─────────────────────────────────────────── */
+.vibe-widget .vw-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border);
+  flex-wrap: wrap;
+}
+.vibe-widget .filter-bar__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vw-color-text-secondary);
+}
+.vibe-widget .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.vibe-widget .chip-date {
+  background: #DBEAFE;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+.vibe-widget .chip-dim {
+  background: #DBEAFE;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+.vibe-widget .chip-close-svg {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.55;
+  cursor: pointer;
+}
+.vibe-widget .filter-bar__spacer { flex: 1; }
+.vibe-widget .filter-clear {
+  font-size: 12px;
+  color: var(--vw-color-primary);
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  font-family: var(--vw-font);
+}
+
+/* ─── Table ──────────────────────────────────────────────── */
+.vibe-widget .table-wrap { overflow-x: auto; }
+.vibe-widget table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vibe-widget thead tr {
+  background: var(--vw-color-bg-subtle);
+  border-bottom: 1px solid var(--vw-color-border-strong);
+}
+.vibe-widget th {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-align: left;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+}
+.vibe-widget th.sortable { cursor: pointer; }
+.vibe-widget th.sortable:hover { color: var(--vw-color-text); }
+/* Change 1: sort icons as inline SVG */
+.vibe-widget .sort-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  opacity: 0.4;
+}
+.vibe-widget th.sorted .sort-icon-wrap { opacity: 1; color: var(--vw-color-primary); }
+.vibe-widget th.num, .vibe-widget td.num { text-align: right; }
+.vibe-widget tbody tr {
+  border-bottom: 1px solid var(--vw-color-border);
+  transition: background 100ms linear;
+}
+.vibe-widget tbody tr:hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget tbody tr:nth-child(even) { background: #FAFAFA; }
+.vibe-widget tbody tr:nth-child(even):hover { background: var(--vw-color-bg-subtle); }
+.vibe-widget td {
+  padding: 10px 16px;
+  color: var(--vw-color-text);
+  white-space: nowrap;
+}
+.vibe-widget td.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.vibe-widget td.muted { color: var(--vw-color-text-secondary); }
+
+/* Merchant cell */
+.vibe-widget .merchant-cell { display: flex; align-items: center; gap: 8px; }
+.vibe-widget .merchant-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--vw-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.vibe-widget .merchant-name { font-weight: 500; }
+.vibe-widget .merchant-sub { font-size: 11px; color: var(--vw-color-text-secondary); }
+
+/* Badge */
+.vibe-widget .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.vibe-widget .badge-success { background: #DCFCE7; color: #15803D; }
+.vibe-widget .badge-warning { background: #FEF3C7; color: #92400E; }
+.vibe-widget .badge-danger { background: #FEE2E2; color: #991B1B; }
+.vibe-widget .badge-neutral { background: var(--vw-color-bg-muted); color: var(--vw-color-text-secondary); }
+
+/* Trend sparkline */
+.vibe-widget .trend { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; }
+.vibe-widget .trend.up { color: #15803D; }
+.vibe-widget .trend.down { color: #991B1B; }
+.vibe-widget .trend.flat { color: var(--vw-color-text-secondary); }
+.vibe-widget .sparkline { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
+.vibe-widget .sparkline span {
+  display: inline-block;
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* ─── Footer ─────────────────────────────────────────────── */
+.vibe-widget .footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+}
+.vibe-widget .footer__count { font-size: 12px; color: var(--vw-color-text-secondary); }
+.vibe-widget .footer__spacer { flex: 1; }
+.vibe-widget .pagination { display: flex; align-items: center; gap: 4px; }
+.vibe-widget .page-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  transition: all 150ms;
+  font-family: var(--vw-font);
+}
+.vibe-widget .page-btn.active {
+  background: var(--vw-color-primary);
+  border-color: var(--vw-color-primary);
+  color: #fff;
+}
+.vibe-widget .page-btn:hover:not(.active) { background: var(--vw-color-bg-subtle); }
+.vibe-widget .btn-primary {
+  padding: 6px 14px;
+  background: var(--vw-color-primary);
+  border: 1px solid var(--vw-color-primary);
+  color: #fff;
+  border-radius: var(--vw-radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--vw-font);
+  transition: background 150ms;
+}
+.vibe-widget .btn-primary:hover { background: var(--vw-color-primary-hover); }
+
+/* ─── Change 3: Size switcher demo ──────────────────────── */
+.vibe-widget .size-switcher-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.vibe-widget .size-switcher-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vibe-widget .size-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--vw-font);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-color-border);
+  background: var(--vw-color-bg);
+  color: var(--vw-color-text-secondary);
+  cursor: pointer;
+  transition: all 120ms;
+}
+.vibe-widget .size-btn.active, .vibe-widget .size-btn:hover {
+  background: var(--vw-color-primary);
+  border-color: var(--vw-color-primary);
+  color: #fff;
+}
+.vibe-widget .size-demo-label {
+  font-size: 11px;
+  color: var(--vw-color-text-secondary);
+  margin-left: 4px;
+}
+
+/* ─── Section separator ──────────────────────────────────── */
+.vibe-widget .section-sep {
+  margin: 32px auto;
+  max-width: 960px;
+  height: 1px;
+  background: var(--vw-color-border);
+}
+.vibe-widget .section-heading {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--vw-color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<p class="page-title">Wireframe · Widget Overview — Table View · Base.vn DS V0.2</p>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  CHANGE 3: Size switcher + full widget (lg default)       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+  <span class="anno">Widget container: white bg · 1px #E9ECEF border · radius 8px · shadow-sm</span>
+  <span class="anno">max-width 960px · data-size="lg" (default full)</span>
+</div>
+
+<!-- Size switcher demo (targets the main widget below) -->
+<div class="size-switcher-wrap">
+  <span class="size-switcher-label">Size:</span>
+  <button class="size-btn" onclick="setSize('sm')" id="btn-sm" title="Compact — 320px min">S</button>
+  <button class="size-btn" onclick="setSize('md')" id="btn-md" title="Default — 480px min">M</button>
+  <button class="size-btn active" onclick="setSize('lg')" id="btn-lg" title="Expanded — 720px min">L</button>
+  <span class="size-demo-label" id="size-label">lg — full filter bar + insight bar + full table</span>
+  <span class="anno" style="margin-left:8px;">Change 3: data-size switcher — S/M/L toggle inline JS</span>
+</div>
+
+<!-- ── MAIN WIDGET ───────────────────────────────────────── -->
+<div class="vibe-widget" data-size="lg" id="main-widget">
+
+  <!-- ── TOOLBAR ──────────────────────────────────────────── -->
+  <div class="toolbar">
+    <span class="anno" style="position:absolute;margin-top:-30px;font-size:10px;">TOOLBAR — height ~44px · padding 12px 16px</span>
+
+    <span class="toolbar__title">Transaction Analytics</span>
+    <div class="toolbar__divider"></div>
+
+    <!-- Change 1: View Tabs — icon + label (.vw-tab-label hidden in sm) -->
+    <nav class="tabs" aria-label="View type">
+      <!-- Table tab -->
+      <div class="tab active" title="Table view">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Table view">
+          <title>Table view</title>
+          <rect x="1" y="1" width="6" height="6" rx="1"/>
+          <rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/>
+          <rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
+        <span class="vw-tab-label">Table</span>
+      </div>
+      <!-- Pie tab -->
+      <div class="tab" title="Pie chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Pie chart">
+          <title>Pie chart</title>
+          <path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z" fill="currentColor" stroke="none" opacity="0.25"/>
+          <path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z"/>
+          <circle cx="8" cy="8" r="6.5"/>
+        </svg>
+        <span class="vw-tab-label">Pie</span>
+      </div>
+      <!-- Line tab -->
+      <div class="tab" title="Line chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-label="Line chart">
+          <title>Line chart</title>
+          <polyline points="1,12 4.5,6 8,9 11.5,4 15,6"/>
+          <circle cx="4.5" cy="6" r="1.5" fill="currentColor" stroke="none"/>
+          <circle cx="11.5" cy="4" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="vw-tab-label">Line</span>
+      </div>
+      <!-- Bar tab -->
+      <div class="tab" title="Bar chart">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Bar chart">
+          <title>Bar chart</title>
+          <rect x="1" y="6" width="3.5" height="9" rx="1"/>
+          <rect x="6.25" y="3" width="3.5" height="12" rx="1"/>
+          <rect x="11.5" y="8" width="3.5" height="7" rx="1"/>
+        </svg>
+        <span class="vw-tab-label">Bar</span>
+      </div>
+    </nav>
+
+    <div class="toolbar__spacer"></div>
+
+    <!-- Refresh button -->
+    <button class="btn btn-icon" title="Refresh data">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Refresh">
+        <title>Refresh</title>
+        <path d="M14 8A6 6 0 1 1 10.5 2.5"/>
+        <polyline points="10,1 10.5,2.5 12,2"/>
+      </svg>
+    </button>
+
+    <!-- Export button -->
+    <button class="btn btn-icon" title="Export data">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Export">
+        <title>Export</title>
+        <path d="M8 1v8"/>
+        <polyline points="5,6 8,9 11,6"/>
+        <path d="M2 12h12"/>
+      </svg>
+    </button>
+
+    <!-- Axis Selector -->
+    <button class="btn btn-secondary">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Axis selector">
+        <title>Axis selector</title>
+        <line x1="3" y1="13" x2="3" y2="3"/>
+        <line x1="3" y1="3" x2="5.5" y2="5.5"/>
+        <line x1="3" y1="3" x2="0.5" y2="5.5"/>
+        <line x1="3" y1="13" x2="13" y2="13"/>
+        <line x1="13" y1="13" x2="10.5" y2="10.5"/>
+        <line x1="13" y1="13" x2="10.5" y2="15.5"/>
+      </svg>
+      X: Category · Y: Amount
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,3 5,7 8,3"/></svg>
+    </button>
+
+    <!-- Filter toggle -->
+    <button class="btn btn-icon" title="Toggle filters">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Filter">
+        <title>Filter</title>
+        <polygon points="1,2 15,2 9,9 9,15 7,15 7,9"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── CHANGE 2: INSIGHT BAR ──────────────────────────────
+       annotation: slim strip bg #F8F9FA · border-bottom 1px #E9ECEF · padding 8px 16px
+       class .vw-insight-bar — hidden in sm + md via CSS data-size rules              -->
+  <div class="vw-insight-bar">
+    <span class="anno" style="margin-right:12px;font-size:10px;">INSIGHT BAR — Change 2 · hidden in sm+md · 3 KPI chips + expand btn</span>
+
+    <!-- KPI chip 1 -->
+    <span class="vw-insight-chip">
+      <span class="chip-label">Total Revenue</span>
+      <span class="chip-value">₫ 4.2B</span>
+      <span class="chip-trend up">▲ 12.3%</span>
+    </span>
+
+    <!-- KPI chip 2 -->
+    <span class="vw-insight-chip">
+      <span class="chip-label">Avg Transaction</span>
+      <span class="chip-value">₫ 180K</span>
+    </span>
+
+    <!-- KPI chip 3 -->
+    <span class="vw-insight-chip">
+      <span class="chip-label">Top Category</span>
+      <span class="chip-value">Technology</span>
+      <span class="chip-trend neutral" style="background:var(--color-bg-muted);color:var(--color-text-secondary);">34%</span>
+    </span>
+
+    <div class="vw-insight-spacer"></div>
+
+    <!-- Expand to full insight panel -->
+    <button class="vw-insight-expand" data-tooltip="View full insights"
+      aria-label="View full insights"
+      onclick="toggleInsightPanel(this)">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Expand insights">
+        <title>Expand insights</title>
+        <circle cx="6.5" cy="6.5" r="4.5"/>
+        <line x1="10" y1="10" x2="14.5" y2="14.5"/>
+        <line x1="4.5" y1="6.5" x2="8.5" y2="6.5"/>
+        <line x1="6.5" y1="4.5" x2="6.5" y2="8.5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── CHANGE 2: FULL INSIGHT PANEL (open state) ──────────
+       annotation: 2-col grid · 4-6 metric cards · sparklines · trend badges · close X  -->
+  <div class="vw-insight-panel" id="insight-panel" style="display:none;">
+    <div class="vw-insight-panel-header">
+      <span class="vw-insight-panel-title">Auto-computed Insights · Last 30 days</span>
+      <span class="anno" style="margin-right:8px;font-size:10px;">INSIGHT PANEL — white bg · border #E9ECEF · radius 8px · shadow-md · 2-col card grid</span>
+      <button class="vw-insight-panel-close" onclick="closeInsightPanel()" aria-label="Close insight panel" title="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Close">
+          <title>Close</title>
+          <line x1="2" y1="2" x2="12" y2="12"/>
+          <line x1="12" y1="2" x2="2" y2="12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="vw-insight-cards">
+      <!-- Card 1 -->
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Total Revenue</span>
+        <span class="vw-insight-card-value">₫ 4.2B</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge up">▲ 12.3%</span>
+          <div class="card-sparkline">
+            <span style="height:8px;background:#22C55E;"></span>
+            <span style="height:12px;background:#22C55E;"></span>
+            <span style="height:10px;background:#22C55E;"></span>
+            <span style="height:14px;background:#22C55E;"></span>
+            <span style="height:18px;background:#22C55E;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Avg Transaction Value</span>
+        <span class="vw-insight-card-value">₫ 180K</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge up">▲ 3.1%</span>
+          <div class="card-sparkline">
+            <span style="height:10px;background:#3B82F6;"></span>
+            <span style="height:11px;background:#3B82F6;"></span>
+            <span style="height:9px;background:#3B82F6;"></span>
+            <span style="height:13px;background:#3B82F6;"></span>
+            <span style="height:15px;background:#3B82F6;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Top Category</span>
+        <span class="vw-insight-card-value" style="font-size:16px;">Technology</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge neutral">34% share</span>
+          <div class="card-sparkline">
+            <span style="height:16px;background:#8B5CF6;"></span>
+            <span style="height:14px;background:#8B5CF6;"></span>
+            <span style="height:16px;background:#8B5CF6;"></span>
+            <span style="height:18px;background:#8B5CF6;"></span>
+            <span style="height:17px;background:#8B5CF6;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Total Transactions</span>
+        <span class="vw-insight-card-value">2,847</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge down">▼ 2.4%</span>
+          <div class="card-sparkline">
+            <span style="height:18px;background:#EF4444;"></span>
+            <span style="height:14px;background:#EF4444;"></span>
+            <span style="height:15px;background:#EF4444;"></span>
+            <span style="height:12px;background:#EF4444;"></span>
+            <span style="height:10px;background:#EF4444;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Card 5 -->
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Success Rate</span>
+        <span class="vw-insight-card-value">94.2%</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge up">▲ 0.8%</span>
+          <div class="card-sparkline">
+            <span style="height:14px;background:#22C55E;"></span>
+            <span style="height:15px;background:#22C55E;"></span>
+            <span style="height:14px;background:#22C55E;"></span>
+            <span style="height:16px;background:#22C55E;"></span>
+            <span style="height:17px;background:#22C55E;"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Card 6 -->
+      <div class="vw-insight-card">
+        <span class="vw-insight-card-label">Top Merchant</span>
+        <span class="vw-insight-card-value" style="font-size:16px;">Shopee VN</span>
+        <div class="vw-insight-card-footer">
+          <span class="vw-insight-card-badge neutral">₫ 184M · 1.4K txns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FILTER BAR ────────────────────────────────────────── -->
+  <div class="vw-filter-bar">
+    <span class="anno">FILTER BAR — bg #F8F9FA · chips: blue-100 bg · blue-700 text · hidden in sm via .vw-filter-bar</span>
+    <span class="filter-bar__label">Filters:</span>
+
+    <!-- Date chip -->
+    <span class="chip chip-date">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Date filter"><title>Date filter</title><rect x="1" y="2" width="10" height="9" rx="1.5"/><line x1="1" y1="5" x2="11" y2="5"/><line x1="4" y1="1" x2="4" y2="3"/><line x1="8" y1="1" x2="8" y2="3"/></svg>
+      Last 30 days
+      <span class="chip-close-svg" title="Remove filter" aria-label="Remove date filter">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg>
+      </span>
+    </span>
+
+    <!-- Dimension filter chips -->
+    <span class="chip chip-dim">
+      Region: APAC
+      <span class="chip-close-svg" title="Remove filter" aria-label="Remove region filter">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg>
+      </span>
+    </span>
+    <span class="chip chip-dim">
+      Category: Technology
+      <span class="chip-close-svg" title="Remove filter" aria-label="Remove category filter">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg>
+      </span>
+    </span>
+
+    <div class="filter-bar__spacer"></div>
+    <button class="filter-clear">Clear all</button>
+  </div>
+
+  <!-- ── DATA TABLE ────────────────────────────────────────── -->
+  <div class="table-wrap">
+    <div style="padding:4px 16px 0;background:var(--color-bg-subtle);">
+      <span class="anno">TABLE — sticky header · zebra rows · sortable columns with SVG sort icons · row hover #F8F9FA</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="sortable sorted">
+            Merchant
+            <!-- Change 1: sort ascending SVG icon -->
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Sort ascending"><title>Sort ascending</title><polyline points="2,7 5,3 8,7"/></svg>
+            </span>
+          </th>
+          <th class="sortable">Category
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Sort"><title>Sort</title><polyline points="2,3.5 5,1 8,3.5"/><polyline points="2,6.5 5,9 8,6.5"/></svg>
+            </span>
+          </th>
+          <th class="sortable">Region
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Sort"><title>Sort</title><polyline points="2,3.5 5,1 8,3.5"/><polyline points="2,6.5 5,9 8,6.5"/></svg>
+            </span>
+          </th>
+          <th class="sortable num">Amount
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Sort"><title>Sort</title><polyline points="2,3.5 5,1 8,3.5"/><polyline points="2,6.5 5,9 8,6.5"/></svg>
+            </span>
+          </th>
+          <th class="sortable num">Count
+            <span class="sort-icon-wrap">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-label="Sort"><title>Sort</title><polyline points="2,3.5 5,1 8,3.5"/><polyline points="2,6.5 5,9 8,6.5"/></svg>
+            </span>
+          </th>
+          <th>Status</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#FEF3C7;color:#92400E;">SP</div>
+              <div><div class="merchant-name">Shopee Vietnam</div><div class="merchant-sub">E-Commerce</div></div>
+            </div>
+          </td>
+          <td class="muted">Technology</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 184,250,000</td>
+          <td class="num">1,428</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend up"><div class="sparkline"><span style="height:6px"></span><span style="height:9px"></span><span style="height:7px"></span><span style="height:12px"></span><span style="height:14px"></span></div>+12.4%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#DCFCE7;color:#15803D;">GR</div>
+              <div><div class="merchant-name">Grab</div><div class="merchant-sub">Transport & Food</div></div>
+            </div>
+          </td>
+          <td class="muted">Mobility</td>
+          <td class="muted">APAC · SG</td>
+          <td class="num">₫ 97,630,000</td>
+          <td class="num">4,812</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend up"><div class="sparkline"><span style="height:8px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:11px"></span><span style="height:13px"></span></div>+8.1%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#EDE9FE;color:#5B21B6;">VM</div>
+              <div><div class="merchant-name">VinMart</div><div class="merchant-sub">Retail</div></div>
+            </div>
+          </td>
+          <td class="muted">Grocery</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 62,480,000</td>
+          <td class="num">2,971</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend down"><div class="sparkline"><span style="height:14px"></span><span style="height:11px"></span><span style="height:12px"></span><span style="height:9px"></span><span style="height:7px"></span></div>−3.2%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#FEE2E2;color:#991B1B;">TK</div>
+              <div><div class="merchant-name">Tiki</div><div class="merchant-sub">E-Commerce</div></div>
+            </div>
+          </td>
+          <td class="muted">Technology</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 55,120,000</td>
+          <td class="num">892</td>
+          <td><span class="badge badge-warning">◐ Pending</span></td>
+          <td><div class="trend up"><div class="sparkline"><span style="height:7px"></span><span style="height:9px"></span><span style="height:8px"></span><span style="height:11px"></span><span style="height:12px"></span></div>+5.7%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#DBEAFE;color:#1D4ED8;">ZP</div>
+              <div><div class="merchant-name">ZaloPay</div><div class="merchant-sub">FinTech</div></div>
+            </div>
+          </td>
+          <td class="muted">Finance</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 43,870,000</td>
+          <td class="num">6,234</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend up"><div class="sparkline"><span style="height:5px"></span><span style="height:8px"></span><span style="height:7px"></span><span style="height:10px"></span><span style="height:14px"></span></div>+19.3%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#F0FDF4;color:#15803D;">LZ</div>
+              <div><div class="merchant-name">Lazada</div><div class="merchant-sub">E-Commerce</div></div>
+            </div>
+          </td>
+          <td class="muted">Technology</td>
+          <td class="muted">APAC · TH</td>
+          <td class="num">₫ 38,540,000</td>
+          <td class="num">1,107</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend flat"><div class="sparkline"><span style="height:9px"></span><span style="height:10px"></span><span style="height:9px"></span><span style="height:10px"></span><span style="height:9px"></span></div>+0.4%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#FEF9C3;color:#713F12;">BE</div>
+              <div><div class="merchant-name">Be Group</div><div class="merchant-sub">Mobility</div></div>
+            </div>
+          </td>
+          <td class="muted">Transport</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 29,310,000</td>
+          <td class="num">3,456</td>
+          <td><span class="badge badge-danger">○ Failed</span></td>
+          <td><div class="trend down"><div class="sparkline"><span style="height:12px"></span><span style="height:10px"></span><span style="height:11px"></span><span style="height:8px"></span><span style="height:6px"></span></div>−7.8%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#F3E8FF;color:#6B21A8;">MO</div>
+              <div><div class="merchant-name">MoMo</div><div class="merchant-sub">FinTech</div></div>
+            </div>
+          </td>
+          <td class="muted">Finance</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 24,890,000</td>
+          <td class="num">9,712</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend up"><div class="sparkline"><span style="height:6px"></span><span style="height:7px"></span><span style="height:9px"></span><span style="height:11px"></span><span style="height:13px"></span></div>+22.6%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#FFF7ED;color:#C2410C;">LT</div>
+              <div><div class="merchant-name">Lotte Mart</div><div class="merchant-sub">Retail</div></div>
+            </div>
+          </td>
+          <td class="muted">Grocery</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 19,450,000</td>
+          <td class="num">687</td>
+          <td><span class="badge badge-warning">◐ Pending</span></td>
+          <td><div class="trend flat"><div class="sparkline"><span style="height:10px"></span><span style="height:9px"></span><span style="height:11px"></span><span style="height:10px"></span><span style="height:10px"></span></div>+1.1%</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="merchant-cell">
+              <div class="merchant-avatar" style="background:#ECFDF5;color:#065F46;">VT</div>
+              <div><div class="merchant-name">Viettel Pay</div><div class="merchant-sub">FinTech</div></div>
+            </div>
+          </td>
+          <td class="muted">Finance</td>
+          <td class="muted">APAC · VN</td>
+          <td class="num">₫ 17,280,000</td>
+          <td class="num">5,048</td>
+          <td><span class="badge badge-success">● Completed</span></td>
+          <td><div class="trend up"><div class="sparkline"><span style="height:7px"></span><span style="height:9px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:14px"></span></div>+14.9%</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── FOOTER ────────────────────────────────────────────── -->
+  <div class="footer">
+    <span class="anno">FOOTER — total count · export · pagination</span>
+    <span class="footer__count">Showing 10 of 2,847 results</span>
+    <div class="footer__spacer"></div>
+
+    <div class="pagination">
+      <button class="page-btn" title="Previous page">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <span style="padding:0 4px;color:var(--color-text-tertiary);font-size:12px;">…</span>
+      <button class="page-btn">285</button>
+      <button class="page-btn" title="Next page">›</button>
+    </div>
+
+    <button class="btn-primary">
+      <!-- Change 1: export icon SVG -->
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Export CSV"><title>Export CSV</title><path d="M8 1v8"/><polyline points="5,6 8,9 11,6"/><path d="M2 13h12"/></svg>
+      Export CSV
+    </button>
+  </div>
+
+</div><!-- /main-widget -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  CHANGE 3: Responsive Size Comparison — SM / MD / LG      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="section-sep"></div>
+<div style="max-width:960px;margin:0 auto 16px;">
+  <div class="section-heading">Change 3 — Responsive Size Variants Comparison (stacked)</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+    <span class="anno">data-size="sm" → 320px min · no filter bar · no insight bar · icon-only tabs · 5 rows</span>
+    <span class="anno">data-size="md" → 480px min · filter bar shown · no insight bar · icon+label tabs · 8 rows</span>
+    <span class="anno">data-size="lg" → 720px min · full filter bar + insight bar + full table</span>
+  </div>
+</div>
+
+<!-- SM variant -->
+<div style="max-width:960px;margin:0 auto 24px;">
+  <p style="font-size:11px;font-weight:600;color:#9B59B6;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">
+    [data-size="sm"] — compact · icon-only tabs · no filter/insight bars
+  </p>
+  <div class="vibe-widget" data-size="sm">
+    <div class="toolbar">
+      <span class="toolbar__title" style="font-size:13px;">Transaction Analytics</span>
+      <div class="toolbar__divider"></div>
+      <nav class="tabs" aria-label="View type">
+        <div class="tab active">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Table view"><title>Table view</title><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          <span class="vw-tab-label">Table</span>
+        </div>
+        <div class="tab">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Pie chart"><title>Pie chart</title><path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z" fill="currentColor" opacity="0.2" stroke="none"/><path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z"/><circle cx="8" cy="8" r="6.5"/></svg>
+          <span class="vw-tab-label">Pie</span>
+        </div>
+        <div class="tab">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Line chart"><title>Line chart</title><polyline points="1,12 4.5,6 8,9 11.5,4 15,6"/></svg>
+          <span class="vw-tab-label">Line</span>
+        </div>
+        <div class="tab">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Bar chart"><title>Bar chart</title><rect x="1" y="6" width="3.5" height="9" rx="1"/><rect x="6.25" y="3" width="3.5" height="12" rx="1"/><rect x="11.5" y="8" width="3.5" height="7" rx="1"/></svg>
+          <span class="vw-tab-label">Bar</span>
+        </div>
+      </nav>
+      <div class="toolbar__spacer"></div>
+      <button class="btn btn-icon" title="Filter">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Filter"><title>Filter</title><polygon points="1,2 15,2 9,9 9,15 7,15 7,9"/></svg>
+      </button>
+    </div>
+    <!-- insight bar hidden via CSS -->
+    <div class="vw-insight-bar"><span style="font-size:11px;color:#9B59B6;">(insight bar — hidden in sm)</span></div>
+    <!-- filter bar hidden via CSS -->
+    <div class="vw-filter-bar"><span style="font-size:11px;color:#9B59B6;">(filter bar — hidden in sm)</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable sorted">Merchant <span class="sort-icon-wrap"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="2,7 5,3 8,7"/></svg></span></th>
+            <th class="sortable num">Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#FEF3C7;color:#92400E;">SP</div><div><div class="merchant-name">Shopee Vietnam</div></div></div></td><td class="num">₫ 184.3M</td><td><span class="badge badge-success">● OK</span></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#DCFCE7;color:#15803D;">GR</div><div><div class="merchant-name">Grab</div></div></div></td><td class="num">₫ 97.6M</td><td><span class="badge badge-success">● OK</span></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#EDE9FE;color:#5B21B6;">VM</div><div><div class="merchant-name">VinMart</div></div></div></td><td class="num">₫ 62.5M</td><td><span class="badge badge-success">● OK</span></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#FEE2E2;color:#991B1B;">TK</div><div><div class="merchant-name">Tiki</div></div></div></td><td class="num">₫ 55.1M</td><td><span class="badge badge-warning">◐ Pend</span></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#DBEAFE;color:#1D4ED8;">ZP</div><div><div class="merchant-name">ZaloPay</div></div></div></td><td class="num">₫ 43.9M</td><td><span class="badge badge-success">● OK</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span class="footer__count">5 of 2,847</span>
+      <div class="footer__spacer"></div>
+      <div class="pagination">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MD variant -->
+<div style="max-width:960px;margin:0 auto 24px;">
+  <p style="font-size:11px;font-weight:600;color:#9B59B6;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">
+    [data-size="md"] — default · icon+label tabs · filter bar · no insight bar · 8 rows
+  </p>
+  <div class="vibe-widget" data-size="md">
+    <div class="toolbar">
+      <span class="toolbar__title">Transaction Analytics</span>
+      <div class="toolbar__divider"></div>
+      <nav class="tabs" aria-label="View type">
+        <div class="tab active"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Table view"><title>Table view</title><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span class="vw-tab-label">Table</span></div>
+        <div class="tab"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Pie chart"><title>Pie chart</title><path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z" fill="currentColor" opacity="0.2" stroke="none"/><path d="M8 8 L8 1.5 A6.5 6.5 0 0 1 14.5 8 Z"/><circle cx="8" cy="8" r="6.5"/></svg><span class="vw-tab-label">Pie</span></div>
+        <div class="tab"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Line chart"><title>Line chart</title><polyline points="1,12 4.5,6 8,9 11.5,4 15,6"/></svg><span class="vw-tab-label">Line</span></div>
+        <div class="tab"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Bar chart"><title>Bar chart</title><rect x="1" y="6" width="3.5" height="9" rx="1"/><rect x="6.25" y="3" width="3.5" height="12" rx="1"/><rect x="11.5" y="8" width="3.5" height="7" rx="1"/></svg><span class="vw-tab-label">Bar</span></div>
+      </nav>
+      <div class="toolbar__spacer"></div>
+      <button class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Axis selector"><title>Axis selector</title><line x1="3" y1="13" x2="3" y2="3"/><line x1="3" y1="3" x2="5.5" y2="5.5"/><line x1="3" y1="3" x2="0.5" y2="5.5"/><line x1="3" y1="13" x2="13" y2="13"/><line x1="13" y1="13" x2="10.5" y2="10.5"/><line x1="13" y1="13" x2="10.5" y2="15.5"/></svg>
+        X: Category · Y: Amount
+      </button>
+      <button class="btn btn-icon" title="Filter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Filter"><title>Filter</title><polygon points="1,2 15,2 9,9 9,15 7,15 7,9"/></svg></button>
+    </div>
+    <!-- insight bar hidden in md -->
+    <div class="vw-insight-bar"><span style="font-size:11px;color:#9B59B6;">(insight bar — hidden in md)</span></div>
+    <div class="vw-filter-bar">
+      <span class="filter-bar__label">Filters:</span>
+      <span class="chip chip-date">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Date"><title>Date</title><rect x="1" y="2" width="10" height="9" rx="1.5"/><line x1="1" y1="5" x2="11" y2="5"/><line x1="4" y1="1" x2="4" y2="3"/><line x1="8" y1="1" x2="8" y2="3"/></svg>
+        Last 30 days
+        <span class="chip-close-svg"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+      </span>
+      <span class="chip chip-dim">Region: APAC<span class="chip-close-svg" style="margin-left:4px;"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><title>Close</title><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span></span>
+      <div class="filter-bar__spacer"></div>
+      <button class="filter-clear">Clear all</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable sorted">Merchant <span class="sort-icon-wrap"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="2,7 5,3 8,7"/></svg></span></th>
+            <th class="sortable">Category</th>
+            <th class="sortable num">Amount <span class="sort-icon-wrap"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="2,3.5 5,1 8,3.5"/><polyline points="2,6.5 5,9 8,6.5"/></svg></span></th>
+            <th>Status</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#FEF3C7;color:#92400E;">SP</div><div><div class="merchant-name">Shopee Vietnam</div><div class="merchant-sub">E-Commerce</div></div></div></td><td class="muted">Technology</td><td class="num">₫ 184,250,000</td><td><span class="badge badge-success">● Completed</span></td><td><div class="trend up"><div class="sparkline"><span style="height:6px"></span><span style="height:9px"></span><span style="height:12px"></span><span style="height:14px"></span></div>+12.4%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#DCFCE7;color:#15803D;">GR</div><div><div class="merchant-name">Grab</div><div class="merchant-sub">Transport</div></div></div></td><td class="muted">Mobility</td><td class="num">₫ 97,630,000</td><td><span class="badge badge-success">● Completed</span></td><td><div class="trend up"><div class="sparkline"><span style="height:8px"></span><span style="height:10px"></span><span style="height:11px"></span><span style="height:13px"></span></div>+8.1%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#EDE9FE;color:#5B21B6;">VM</div><div><div class="merchant-name">VinMart</div><div class="merchant-sub">Retail</div></div></div></td><td class="muted">Grocery</td><td class="num">₫ 62,480,000</td><td><span class="badge badge-success">● Completed</span></td><td><div class="trend down"><div class="sparkline"><span style="height:14px"></span><span style="height:11px"></span><span style="height:9px"></span><span style="height:7px"></span></div>−3.2%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#FEE2E2;color:#991B1B;">TK</div><div><div class="merchant-name">Tiki</div><div class="merchant-sub">E-Commerce</div></div></div></td><td class="muted">Technology</td><td class="num">₫ 55,120,000</td><td><span class="badge badge-warning">◐ Pending</span></td><td><div class="trend up"><div class="sparkline"><span style="height:7px"></span><span style="height:9px"></span><span style="height:11px"></span><span style="height:12px"></span></div>+5.7%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#DBEAFE;color:#1D4ED8;">ZP</div><div><div class="merchant-name">ZaloPay</div><div class="merchant-sub">FinTech</div></div></div></td><td class="muted">Finance</td><td class="num">₫ 43,870,000</td><td><span class="badge badge-success">● Completed</span></td><td><div class="trend up"><div class="sparkline"><span style="height:5px"></span><span style="height:8px"></span><span style="height:10px"></span><span style="height:14px"></span></div>+19.3%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#F0FDF4;color:#15803D;">LZ</div><div><div class="merchant-name">Lazada</div><div class="merchant-sub">E-Commerce</div></div></div></td><td class="muted">Technology</td><td class="num">₫ 38,540,000</td><td><span class="badge badge-success">● Completed</span></td><td><div class="trend flat"><div class="sparkline"><span style="height:9px"></span><span style="height:10px"></span><span style="height:9px"></span><span style="height:10px"></span></div>+0.4%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#FEF9C3;color:#713F12;">BE</div><div><div class="merchant-name">Be Group</div><div class="merchant-sub">Mobility</div></div></div></td><td class="muted">Transport</td><td class="num">₫ 29,310,000</td><td><span class="badge badge-danger">○ Failed</span></td><td><div class="trend down"><div class="sparkline"><span style="height:12px"></span><span style="height:10px"></span><span style="height:8px"></span><span style="height:6px"></span></div>−7.8%</div></td></tr>
+          <tr><td><div class="merchant-cell"><div class="merchant-avatar" style="background:#F3E8FF;color:#6B21A8;">MO</div><div><div class="merchant-name">MoMo</div><div class="merchant-sub">FinTech</div></div></div></td><td class="muted">Finance</td><td class="num">₫ 24,890,000</td><td><span class="badge badge-success">● Completed</span></td><td><div class="trend up"><div class="sparkline"><span style="height:6px"></span><span style="height:9px"></span><span style="height:11px"></span><span style="height:13px"></span></div>+22.6%</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span class="footer__count">Showing 8 of 2,847 results</span>
+      <div class="footer__spacer"></div>
+      <div class="pagination">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">›</button>
+      </div>
+      <button class="btn-primary">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Export CSV"><title>Export CSV</title><path d="M8 1v8"/><polyline points="5,6 8,9 11,6"/><path d="M2 13h12"/></svg>
+        Export CSV
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ANNOTATION LEGEND ──────────────────────────────── -->
+<div style="margin-top:32px;padding:16px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-lg);max-width:960px;margin-left:auto;margin-right:auto;">
+  <div class="anno-section">Annotation Legend — Zone Breakdown (Updated with Changes 1, 2, 3)</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Toolbar (Change 1)</strong><br>
+      All nav tabs: inline SVG 16×16 + .vw-tab-label span · aria-label + &lt;title&gt; on every icon · currentColor stroke
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Insight Bar (Change 2)</strong><br>
+      .vw-insight-bar · bg #F8F9FA · border-bottom #E9ECEF · 3 KPI chips · expand magnifier btn with tooltip
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Insight Panel (Change 2)</strong><br>
+      Expands below insight bar · 2-col card grid · metric title + big number + trend badge + CSS sparkline · close X
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Size Variants (Change 3)</strong><br>
+      .vibe-widget[data-size="sm/md/lg"] · S/M/L switcher buttons · CSS hides .vw-filter-bar / .vw-insight-bar / .vw-tab-label per size
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Sort Icons (Change 1)</strong><br>
+      .sort-icon-wrap with inline SVG up-arrow (sorted) or double-arrow (unsorted) · opacity 0.4 → 1 on sorted col
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);">
+      <strong style="color:var(--color-text-primary);">Close Icons (Change 1)</strong><br>
+      Chip close: inline SVG ×/X 10×10 · Close panel: SVG X 14×14 · all aria-label + &lt;title&gt; · currentColor
+    </div>
+  </div>
+</div>
+
+<script>
+/* Change 3: size switcher inline JS */
+const sizeLabels = {
+  sm: 'sm — compact · icon-only tabs · no filter/insight bars · 5 rows',
+  md: 'md — default · icon+label tabs · filter bar · no insight bar · 8 rows',
+  lg: 'lg — expanded · full filter bar + insight bar + full table'
+};
+function setSize(s) {
+  document.getElementById('main-widget').setAttribute('data-size', s);
+  ['sm','md','lg'].forEach(function(x) {
+    document.getElementById('btn-' + x).classList.toggle('active', x === s);
+  });
+  document.getElementById('size-label').textContent = sizeLabels[s];
+}
+
+/* Change 2: insight panel toggle */
+function toggleInsightPanel(btn) {
+  var panel = document.getElementById('insight-panel');
+  var isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+}
+function closeInsightPanel() {
+  document.getElementById('insight-panel').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
